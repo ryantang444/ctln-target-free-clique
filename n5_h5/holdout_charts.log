@@ -1,0 +1,37 @@
+
+=== code 70118 ===
+  chart A(s>=1,v>=1)     -> Polya k = None   *** FAILED ***
+  chart B(s>=1,v<=1)     -> Polya k = 0
+  chart C(s<=1,v>=1)     -> Polya k = 0
+  chart D(s<=1,v<=1)     -> Polya k = 0
+  ==> not yet certified
+
+=== code 74883 ===
+  chart A(s>=1,v>=1)     -> Polya k = None   *** FAILED ***
+  chart B(s>=1,v<=1)     -> Polya k = None   *** FAILED ***
+  chart C(s<=1,v>=1)     -> Polya k = 0
+  chart D(s<=1,v<=1)     -> Polya k = 0
+  ==> not yet certified
+
+=== code 76900 ===
+  chart A(s>=1,v>=1)     -> Polya k = 0
+  chart B(s>=1,v<=1)     -> Polya k = 0
+  chart C(s<=1,v>=1)     -> Polya k = None   *** FAILED ***
+  chart D(s<=1,v<=1)     -> Polya k = 15
+  ==> not yet certified
+
+=== code 76966 ===
+  chart A(s>=1,v>=1)     -> Polya k = 0
+  chart B(s>=1,v<=1)     -> Polya k = 0
+  chart C(s<=1,v>=1)     -> Polya k = 0
+  chart D(s<=1,v<=1)     -> Polya k = 0
+  ==> D4 < 0 on the ENTIRE legal region: CERTIFIED
+
+=== code 79298 ===
+  chart A(s>=1,v>=1)     -> Polya k = 0
+  chart B(s>=1,v<=1)     -> Polya k = 0
+  chart C(s<=1,v>=1)     -> Polya k = 0
+  chart D(s<=1,v<=1)     -> Polya k = 0
+  ==> D4 < 0 on the ENTIRE legal region: CERTIFIED
+
+2/5 holdouts CLOSED by the four-chart Polya certificate.

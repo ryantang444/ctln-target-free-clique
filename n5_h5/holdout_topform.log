@@ -1,0 +1,11 @@
+/Users/ryantang/school/sem7/NDS/ctln_proj/n5_h5/holdout_topform.py:4: SyntaxWarning: invalid escape sequence '\{'
+  form T to be > 0 on {s,v>=0}\{0}.  Set v = rho*s: T(s, rho s) = s^D * T(1,rho).
+
+=== code 70118 ===  deg=10
+  top form T(s,v) = 2*s**7*(4*s - v)**2*(4*s + 11*v)
+  T(1,rho) = 2*(rho - 4)**2*(11*rho + 4)
+Traceback (most recent call last):
+  File [35m"/Users/ryantang/school/sem7/NDS/ctln_proj/n5_h5/holdout_topform.py"[0m, line [35m28[0m, in [35m<module>[0m
+    print(f"  positive real roots of T(1,rho): {[[1;31msp.nstr[0m(float(r.evalf()),8) for r in pos]}")
+                                                 [1;31m^^^^^^^[0m
+[1;35mAttributeError[0m: [35mmodule 'sympy' has no attribute 'nstr'[0m

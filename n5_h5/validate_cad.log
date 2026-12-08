@@ -1,0 +1,17 @@
+======================================================================
+(a) soundness probe on the five holdout classes (400+25 points each, 50 dps)
+  70118: D4 nonpos         max numer over probe =       -3840.04  (must be <= 0)
+  74883: D4 nonpos         max numer over probe =       -11840.1  (must be <= 0)
+  76900: D4 nonpos         max numer over probe =       -8320.06  (must be <= 0)
+  76966: D4 nonpos-strict  max numer over probe =       -4800.04  (must be <= 0)
+  79298: D4 nonpos-strict  max numer over probe =       -6080.04  (must be <= 0)
+
+(b) agreement with the stage-D certificates in h5_certs.pkl
+  114 certified classes; checking 25
+  agree 25/25, disagree 0
+
+(c) the two degenerate classes: equality really is attained
+  74883: s=1.35418598161461 v=2.87012914635148  -numer(D4) = 1.04375e-16  (a point 0.01 away gives 4633.86)
+  76900: s=0.879615223108319 v=4.57237793526262  -numer(D4) = 9.25345e-18  (a point 0.01 away gives 8233.08)
+
+VALIDATION PASSED

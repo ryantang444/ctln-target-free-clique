@@ -1,0 +1,47 @@
+n=5 TARGET-FREE-CLIQUE CONJECTURE: FULL ELIMINATION FUNNEL
+  nonzero nonedge matrices N      :   1048575
+  isomorphism classes under S_5   :      9607
+
+A. NOT PERMITTED  (Lemma A, t-free, exact)
+     classes killed  8900   graphs    980400
+     remaining        707   graphs     68175
+
+B. L >= 10  (Theorem: e2 < 0, closed form, any h, any n=5 graph)
+     classes killed   422   graphs     40896
+     remaining        285   graphs     27279
+     by h {2: 1, 3: 4, 4: 30, 5: 250}
+
+C. LEMMA B  (exact t-free eigenvalue 1+beta*mu, Re mu <= -1/2)
+     classes killed   131   graphs     12864
+     remaining        154   graphs     14415
+
+D. single all-nonpositive-coefficient Hurwitz certificate
+     classes killed   141   graphs     13325
+     which quantity: {'e4': 45, 'e3': 32, 'D4': 5, 'D3': 47, 'e5': 12}
+     remaining         13   graphs      1090
+     -> [819, 4915, 4917, 4919, 13107, 13109, 13110, 13111, 70118, 74883, 76900, 76966, 79298]
+        h=[3, 4, 4, 4, 4, 4, 4, 4, 5, 5, 5, 5, 5]  L=[6, 7, 7, 8, 8, 8, 8, 9, 8, 6, 7, 8, 8]
+
+E. Lemma B closes the 8 h<=4 stragglers (charpoly of N|_W has root -1 exactly)
+   F. factored / multi-chart Polya certificates close 70118, 76966, 79298
+   G. 74883, 76900: D4 <= 0 with an EXACT isolated double zero
+
+FINAL: 0 counterexamples.  9605/9607 classes by hand-checkable certificate; 2 by exact degenerate-D4 argument.
+
+CLOSURE AUDIT (every class accounted for by exactly one stage; 0 unaccounted)
+  A  not permitted (Lemma A, exact, t-free)                        8900
+  B  L >= 10  (e2 < 0, closed form)                                 422
+  C  Lemma B  (exact t-free eigenvalue, Re mu <= -1/2)              131
+  D  single all-nonpositive-coefficient Hurwitz certificate         141
+  E/F/G  the 13 named stragglers                                     13
+         E  Lemma B, mu = -1 exactly (h<=4):
+              819, 4915, 4917, 4919, 13107, 13109, 13110, 13111
+         F  factored / coefficient-wise certificates: 70118, 76966, 79298
+         G  D4 <= 0 with an exact isolated double zero: 74883, 76900
+  ----------------------------------------------------------------------
+  TOTAL                                                            9607
+
+Also verified: the two classes the exact permittedness routine initially
+missed relative to the float cross-check (71334, 74922) are both closed
+downstream anyway -- 71334 by Lemma B, 74922 by a D4 certificate -- so the
+rounding weakness in permitted_exact.py changes no conclusion.

@@ -1,0 +1,25 @@
+
+=== code 70118 ===  grid points: 17423
+  jointly Hurwitz-feasible points: 0
+  fewest simultaneous failures at any grid point: 4  (s=1/10, v=1, failing: ['e3', 'e4', 'e5', 'D4'])
+  per-condition failure counts: e1:0%, e2:89%, e3:98%, e4:98%, e5:97%, D2:88%, D3:2%, D4:100%
+
+=== code 74883 ===  grid points: 17423
+  jointly Hurwitz-feasible points: 0
+  fewest simultaneous failures at any grid point: 1  (s=1, v=1, failing: ['D4'])
+  per-condition failure counts: e1:0%, e2:59%, e3:0%, e4:26%, e5:0%, D2:77%, D3:77%, D4:100%
+
+=== code 76900 ===  grid points: 17423
+  jointly Hurwitz-feasible points: 0
+  fewest simultaneous failures at any grid point: 1  (s=1/10, v=1, failing: ['D4'])
+  per-condition failure counts: e1:0%, e2:84%, e3:0%, e4:7%, e5:0%, D2:84%, D3:72%, D4:100%
+
+=== code 76966 ===  grid points: 17423
+  jointly Hurwitz-feasible points: 0
+  fewest simultaneous failures at any grid point: 1  (s=1/10, v=1, failing: ['D4'])
+  per-condition failure counts: e1:0%, e2:77%, e3:0%, e4:92%, e5:0%, D2:88%, D3:81%, D4:100%
+
+=== code 79298 ===  grid points: 17423
+  jointly Hurwitz-feasible points: 0
+  fewest simultaneous failures at any grid point: 3  (s=1/10, v=1, failing: ['e3', 'D3', 'D4'])
+  per-condition failure counts: e1:0%, e2:89%, e3:54%, e4:0%, e5:0%, D2:88%, D3:97%, D4:100%

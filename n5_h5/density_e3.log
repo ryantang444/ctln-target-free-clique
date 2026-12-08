@@ -1,0 +1,58 @@
+========================================================================
+STEP 1  identity (E3), verified symbolically for a generic N
+  n=4: (E3) exact = True;  degree of e3 in t = 1 (must be 1 -- tJ has rank one)
+  n=5: (E3) exact = True;  degree of e3 in t = 1 (must be 1 -- tJ has rank one)
+  n=6: (E3) exact = True;  degree of e3 in t = 1 (must be 1 -- tJ has rank one)
+  n=7: (E3) exact = True;  degree of e3 in t = 1 (must be 1 -- tJ has rank one)
+
+STEP 2  coefficients of s*e3 in (s,v), symbolic in L,P,T,Delta
+  --- n=5 ---
+    s^2 v^1: Delta
+    s^1 v^1: 4*Delta - 3*L
+    s^0 v^1: 4*Delta - 6*L + 30
+    s^4 v^0: T
+    s^3 v^0: -3*P + 6*T
+    s^2 v^0: Delta - 12*P + 12*T
+    s^1 v^0: 4*Delta - 3*L - 12*P + 8*T + 10
+    s^0 v^0: 4*Delta - 6*L + 30
+  --- n=6 ---
+    s^2 v^1: Delta
+    s^1 v^1: 4*Delta - 4*L
+    s^0 v^1: 4*Delta - 8*L + 60
+    s^4 v^0: T
+    s^3 v^0: -4*P + 6*T
+    s^2 v^0: Delta - 16*P + 12*T
+    s^1 v^0: 4*Delta - 4*L - 16*P + 8*T + 20
+    s^0 v^0: 4*Delta - 8*L + 60
+
+  thresholds  L >= 3C(n,3)/(2(n-2)) = C(n,2)/2 :
+    n= 4:  e3 needs L >=   3.0   (e2 needs L >=   6)   out of L <= 12
+    n= 5:  e3 needs L >=   5.0   (e2 needs L >=  10)   out of L <= 20
+    n= 6:  e3 needs L >=   7.5   (e2 needs L >=  15)   out of L <= 30
+    n= 7:  e3 needs L >=  10.5   (e2 needs L >=  21)   out of L <= 42
+    n= 8:  e3 needs L >=  14.0   (e2 needs L >=  28)   out of L <= 56
+    n= 9:  e3 needs L >=  18.0   (e2 needs L >=  36)   out of L <= 72
+    n=10:  e3 needs L >=  22.5   (e2 needs L >=  45)   out of L <= 90
+
+STEP 3  brute-force check of the criterion
+  n=5: e3 criterion fires on 34,447 of 1,048,575 graphs
+       e2 criterion (L>=10) fires on 616,666
+       e3 fires where e2 does NOT: 33,465
+       union: 650,131 (62.0%)
+  soundness: 200 firing graphs x legal points, e3 >= 0 violations = 0
+  (E3) vs true 3x3 minors on 40 random n=5 graphs: all exact
+  side conditions on all n=5 graphs: T=0 on 156,531; Delta<=0 on 51,537; both on 36,057
+
+STEP 4  inside the n=5 funnel
+  class representatives: 9,607;  ever permitted at some beta>2: 707
+  of the permitted classes, e3 kills 72, e2 (L>=10) kills 422, union 486, left over 221
+  e3 kills 64 permitted classes that e2 does not (the funnel's stage B leaves 285)
+
+STEP 5  consistency: Geneson's n=6 counterexample must SURVIVE
+  Geneson n=6: L=11, P=1, T=4, sigma2=22, Delta=16
+    e2 threshold C(6,2)=15 -> fires? False
+    e3 side conditions: T=0? False   Delta<=0? False
+    e3 criterion fires? False   (MUST be False -- the graph is genuinely stable)
+    => the structural reason it escapes: its non-edge digraph contains 4 directed 3-cycle(s)
+
+ALL CHECKS PASSED

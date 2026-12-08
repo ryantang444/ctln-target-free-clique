@@ -1,0 +1,11 @@
+scan time 65.9s
+
+=== max margin among permitted points (t<=1e6, beta<=1e4), by h ===
+ h=2:     2 classes | scanned-permitted     1 | max margin -1.000000999
+ h=3:    13 classes | scanned-permitted     4 | max margin -0.000000500
+ h=4:   202 classes | scanned-permitted    32 | max margin -0.000000500
+ h=5:  9390 classes | scanned-permitted   668 | max margin -0.000000499
+
+GLOBAL max margin = -0.000000499   (>0 would be a counterexample)
+argmax: code 109731 h=5 L=9 beta=2.000001 t=1e+06
+  1-beta/2 at that beta = -0.000000500  (the cyclic cap)

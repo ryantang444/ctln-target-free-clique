@@ -1,0 +1,73 @@
+scanning the 707 ever-permitted class representatives (the rest are excluded exactly, by permittedness)
+
+==========================================================================
+1. the t-range search_n5_largebeta.py actually visits
+  beta=    4.5: t in [0.4004, 5.994]   max |t*J| / 1 = 5.994
+  beta=      5: t in [0.3337, 2.997]   max |t*J| / 1 = 2.997
+  beta=      6: t in [0.2502, 1.498]   max |t*J| / 1 = 1.498
+  beta=      8: t in [0.1668, 0.7492]   max |t*J| / 1 = 0.7492
+  beta=     10: t in [0.1251, 0.4995]   max |t*J| / 1 = 0.4995
+  beta=     15: t in [0.077, 0.2725]   max |t*J| / 1 = 0.2725
+  beta=     20: t in [0.05561, 0.1873]   max |t*J| / 1 = 0.1873
+  beta=     30: t in [0.03575, 0.1153]   max |t*J| / 1 = 0.1153
+  beta=     50: t in [0.02085, 0.06515]   max |t*J| / 1 = 0.06515
+  beta=     75: t in [0.01371, 0.04221]   max |t*J| / 1 = 0.04221
+  beta=    100: t in [0.01021, 0.03122]   max |t*J| / 1 = 0.03122
+  beta=    200: t in [0.005056, 0.01529]   max |t*J| / 1 = 0.01529
+  beta=    500: t in [0.00201, 0.006042]   max |t*J| / 1 = 0.006042
+  beta=   1000: t in [0.001003, 0.003009]   max |t*J| / 1 = 0.003009
+  beta=   5000: t in [0.0002003, 0.0005999]   max |t*J| / 1 = 0.0005999
+  beta=  20000: t in [5.006e-05, 0.0001499]   max |t*J| / 1 = 0.0001499
+
+  LARGEST t over the whole sweep: 5.994
+  danger threshold (where the O(1) part is lost in float64): t ~ 1/eps ~ 4.5e+15
+  margin of safety: 7.51e+14x  -> SAFE
+
+==========================================================================
+2. float64 vs 50-digit mpmath on the margin, at the sweep's own points
+  40 classes x 16 betas x 3 t-values
+  worst absolute disagreement: 0.000307  at beta=20000, t=5.006e-05, code=96232
+  worst RELATIVE disagreement: 3.16e-08  -> float64 is reliable here
+
+==========================================================================
+3. the EPS_POS = 1e-9 permittedness cutoff
+      beta   permitted    min positive x entry   in (0,1e-9)   in (0,1e-6)
+       4.5         685              0.00160295             0             0
+         5         685              0.00109619             0             0
+         6         685             0.000562366             0             0
+         8         685             0.000192228             0             0
+        10         685             8.24939e-05             0             0
+        15         685             1.73514e-05             0             0
+        20         685             5.66758e-06             0             0
+        30         685             1.15612e-06             0             0
+        50         685             1.53785e-07             0             4
+        75         685             3.07786e-08             0             8
+       100         685             9.80294e-09             0            92
+       200         681             6.18796e-10             4           106
+       500         681             1.59362e-11             4           106
+      1000         594             9.98003e-13            91           320
+      5000         579             1.59936e-15           106           322
+     20000         575             6.24829e-18           110           322
+
+  class-instances dropped by the 1e-9 cutoff: 315
+  -> THE CUTOFF DROPS GRAPHS
+
+3b. are the dropped graphs REALLY permitted?  (exact rational check)
+  at beta=20000: 110 classes fall under the cutoff; exact arithmetic says 110 of them ARE permitted (x = (I+beta N)^-1 1 > 0 entrywise)
+  smallest exact entry among them: 6.25e-18
+  => search_n5_largebeta.py NEVER TESTED these 110 classes at beta=20000.  The script written to close a coverage gap has a
+     coverage gap of its own: an ABSOLUTE 1e-9 cutoff on x, whose entries decay like 1/beta^k.
+     Nothing in the paper rests on it (see 4), but it must not be quoted as having closed the beta>4 gap.
+
+==========================================================================
+4. does anything still rest on this script?
+  No.  Its conclusion (no n=5 counterexample at large beta) is now a
+  corollary of exact results that use no floating point at all:
+    * permittedness is t-free and exactly decidable (Lemma A), so only the
+      707 classes scanned above can ever be fixed points;
+    * L >= 10 forces e2 < 0 on the WHOLE legal region (closed form), and
+      L >= C(n,2)/2 does the same via e3 when T=0 and sigma2 <= nP;
+    * Lemma B gives an exact t-free eigenvalue 1+beta*mu, so the 1-beta/2 cap
+      the script reports numerically is a theorem, not a measurement.
+  The script is therefore corroboration, not evidence, and the paper quotes it
+  as such.

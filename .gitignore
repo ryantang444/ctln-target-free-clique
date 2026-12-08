@@ -1,0 +1,34 @@
+# --- large regenerable intermediates (50 MB of the folder's 51 MB) ---------
+# These are derived arrays over all 2^20-1 nonedge matrices. They do not diff,
+# they would bloat every clone forever, and each is reproducible from one
+# script. Regenerate with:
+#   n5_h5/census.py   -> h_arr.npy, L_arr.npy
+#   n5_h5/canon.py    -> canon_map.npy   (also writes reps.npy, which IS tracked)
+#   n5_search/search_n5_full.py      -> best_margin.npy, best_params.npy
+#   n5_search/asymptotic_analysis.py -> mu_min_real.npy
+n5_h5/h_arr.npy
+n5_h5/L_arr.npy
+n5_h5/canon_map.npy
+n5_search/best_margin.npy
+n5_search/best_params.npy
+n5_search/mu_min_real.npy
+
+# Everything else under *.npy and *.pkl is deliberately TRACKED: the class
+# representatives (reps.npy), the funnel masks, and the certificates
+# (h5_certs.pkl, permitted_exact.pkl, lemmaB_krylov.pkl, ...) are results,
+# not scratch, and together they are only a few hundred KB.
+
+# --- LaTeX build products (the .pdf IS tracked; it is the deliverable) -----
+paper/*.aux
+paper/*.log
+paper/*.out
+paper/*.toc
+paper2/*.aux
+paper2/*.log
+paper2/*.out
+paper2/*.toc
+
+# --- noise -----------------------------------------------------------------
+__pycache__/
+*.pyc
+.DS_Store

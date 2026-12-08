@@ -1,0 +1,8 @@
+[    0.8s] 0/119  certified=1
+[   19.3s] 25/119  certified=25
+[   39.4s] 50/119  certified=50
+[   60.6s] 75/119  certified=74
+[   83.5s] 100/119  certified=96
+
+CERTIFIED 114/119 by a single all-nonpositive-coefficient Hurwitz quantity.
+Counter({'D3': 43, 'e4': 37, 'e3': 22, 'e5': 9, None: 5, 'D4': 3})

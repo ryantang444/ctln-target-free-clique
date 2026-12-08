@@ -1,0 +1,22 @@
+
+=== code 70118 ===
+  deg(-D4 numerator) = 10,  #terms = 44
+  no Polya certificate up to k=40.  negative coefficients remaining: 3 e.g. [((8, 2), -168), ((6, 3), -1048), ((4, 4), -1860)]
+
+=== code 74883 ===
+  deg(-D4 numerator) = 14,  #terms = 55
+  no Polya certificate up to k=40.  negative coefficients remaining: 15 e.g. [((7, 0), -7912), ((6, 1), -27308), ((6, 0), -34637), ((5, 2), -39400)]
+
+=== code 76900 ===
+  deg(-D4 numerator) = 14,  #terms = 55
+  no Polya certificate up to k=40.  negative coefficients remaining: 15 e.g. [((6, 0), -1808), ((5, 1), -48352), ((5, 0), -51494), ((4, 2), -89408)]
+
+=== code 76966 ===
+  deg(-D4 numerator) = 13,  #terms = 50
+  no Polya certificate up to k=40.  negative coefficients remaining: 4 e.g. [((2, 4), -6400), ((2, 3), -21760), ((2, 2), -1280), ((1, 4), -1280)]
+
+=== code 79298 ===
+  deg(-D4 numerator) = 14,  #terms = 55
+  no Polya certificate up to k=40.  negative coefficients remaining: 6 e.g. [((3, 1), -11584), ((3, 0), -1216), ((2, 4), -3200), ((2, 3), -22656)]
+
+0/5 holdouts closed by a Polya certificate.

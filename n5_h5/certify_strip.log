@@ -1,0 +1,21 @@
+
+================ code 74883 ================
+  positive roots lie in [1.2979, 1.4221];  using p=6/5, q=3/2
+  (i)  0<s<=6/5: all coefficients >= 0
+  (ii) 6/5<=s<=3/2: *** FAILED ***
+  (iii) s>=3/2: all coefficients >= 0
+  ==> still open
+
+================ code 76900 ================
+  positive roots lie in [0.8373, 0.9348];  using p=4/5, q=1
+  (i)  0<s<=4/5: all coefficients >= 0
+  (ii) 4/5<=s<=1: *** FAILED ***
+  (iii) s>=1: all coefficients >= 0
+  ==> still open
+
+================ code 70118 ================
+  positive roots lie in [12.6332, 40.6467];  using p=63/5, q=407/10
+  (i)  0<s<=63/5: all coefficients >= 0
+  (ii) 63/5<=s<=407/10: *** FAILED ***
+  (iii) s>=407/10: *** FAILED ***
+  ==> still open

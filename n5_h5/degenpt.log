@@ -1,0 +1,46 @@
+
+================ code 74883 ================
+  deg(e3-e1e2 numerator) = 5, deg(e5-e1e4 numerator) = 7
+  resultant in s has degree 16
+  positive real roots of the resultant: [1.3541859816130821, 1.4009308846115334]
+Traceback (most recent call last):
+  File [35m"/opt/anaconda3/lib/python3.13/site-packages/sympy/polys/polyutils.py"[0m, line [35m229[0m, in [35m_parallel_dict_from_expr_if_gens[0m
+    monom[[31mindices[0m[1;31m[base][0m] = exp
+          [31m~~~~~~~[0m[1;31m^^^^^^[0m
+[1;35mKeyError[0m: [35mCRootOf(9*x**12 + 168*x**11 + 942*x**10 + 1078*x**9 - 3704*x**8 - 9952*x**7 + 2912*x**6 + 25376*x**5 + 8000*x**4 - 34560*x**3 - 13568*x**2 + 18432*x + 9216, 0)[0m
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File [35m"/Users/ryantang/school/sem7/NDS/ctln_proj/n5_h5/degenpt.py"[0m, line [35m42[0m, in [35m<module>[0m
+    vs = [z for z in [31mp1.real_roots[0m[1;31m()[0m if z.evalf() > 0]
+                     [31m~~~~~~~~~~~~~[0m[1;31m^^[0m
+  File [35m"/opt/anaconda3/lib/python3.13/site-packages/sympy/polys/polytools.py"[0m, line [35m3638[0m, in [35mreal_roots[0m
+    reals = sympy.polys.rootoftools.CRootOf.real_roots(f, radicals=radicals)
+  File [35m"/opt/anaconda3/lib/python3.13/site-packages/sympy/polys/rootoftools.py"[0m, line [35m412[0m, in [35mreal_roots[0m
+    return [31mcls._get_roots[0m[1;31m("_real_roots", poly, radicals)[0m
+           [31m~~~~~~~~~~~~~~[0m[1;31m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+  File [35m"/opt/anaconda3/lib/python3.13/site-packages/sympy/polys/rootoftools.py"[0m, line [35m774[0m, in [35m_get_roots[0m
+    poly = poly.xreplace({d: x})
+  File [35m"/opt/anaconda3/lib/python3.13/site-packages/sympy/core/basic.py"[0m, line [35m1313[0m, in [35mxreplace[0m
+    value, _ = [31mself._xreplace[0m[1;31m(rule)[0m
+               [31m~~~~~~~~~~~~~~[0m[1;31m^^^^^^[0m
+  File [35m"/opt/anaconda3/lib/python3.13/site-packages/sympy/core/basic.py"[0m, line [35m1335[0m, in [35m_xreplace[0m
+    return [31mself.func[0m[1;31m(*args)[0m, True
+           [31m~~~~~~~~~[0m[1;31m^^^^^^^[0m
+  File [35m"/opt/anaconda3/lib/python3.13/site-packages/sympy/polys/polytools.py"[0m, line [35m186[0m, in [35m__new__[0m
+    return [31mcls._from_expr[0m[1;31m(rep, opt)[0m
+           [31m~~~~~~~~~~~~~~[0m[1;31m^^^^^^^^^^[0m
+  File [35m"/opt/anaconda3/lib/python3.13/site-packages/sympy/polys/polytools.py"[0m, line [35m315[0m, in [35m_from_expr[0m
+    rep, opt = [31m_dict_from_expr[0m[1;31m(rep, opt)[0m
+               [31m~~~~~~~~~~~~~~~[0m[1;31m^^^^^^^^^^[0m
+  File [35m"/opt/anaconda3/lib/python3.13/site-packages/sympy/polys/polyutils.py"[0m, line [35m386[0m, in [35m_dict_from_expr[0m
+    rep, gens = [31m_dict_from_expr_if_gens[0m[1;31m(expr, opt)[0m
+                [31m~~~~~~~~~~~~~~~~~~~~~~~[0m[1;31m^^^^^^^^^^^[0m
+  File [35m"/opt/anaconda3/lib/python3.13/site-packages/sympy/polys/polyutils.py"[0m, line [35m325[0m, in [35m_dict_from_expr_if_gens[0m
+    (poly,), gens = [31m_parallel_dict_from_expr_if_gens[0m[1;31m((expr,), opt)[0m
+                    [31m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m[1;31m^^^^^^^^^^^^^^[0m
+  File [35m"/opt/anaconda3/lib/python3.13/site-packages/sympy/polys/polyutils.py"[0m, line [35m234[0m, in [35m_parallel_dict_from_expr_if_gens[0m
+    raise PolynomialError("%s contains an element of "
+                          "the set of generators." % factor)
+[1;35msympy.polys.polyerrors.PolynomialError[0m: [35mCRootOf(9*x**12 + 168*x**11 + 942*x**10 + 1078*x**9 - 3704*x**8 - 9952*x**7 + 2912*x**6 + 25376*x**5 + 8000*x**4 - 34560*x**3 - 13568*x**2 + 18432*x + 9216, 0)**5 contains an element of the set of generators.[0m

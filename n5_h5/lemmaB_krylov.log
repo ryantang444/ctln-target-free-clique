@@ -1,0 +1,23 @@
+h=5 classes with 5<=L<=9: 3721
+  0/3721  killed so far 0
+  200/3721  killed so far 32
+  400/3721  killed so far 70
+  600/3721  killed so far 108
+  800/3721  killed so far 141
+  1000/3721  killed so far 194
+  1200/3721  killed so far 249
+  1400/3721  killed so far 299
+  1600/3721  killed so far 371
+  1800/3721  killed so far 432
+  2000/3721  killed so far 495
+  2200/3721  killed so far 559
+  2400/3721  killed so far 641
+  2600/3721  killed so far 709
+  2800/3721  killed so far 789
+  3000/3721  killed so far 851
+  3200/3721  killed so far 936
+  3400/3721  killed so far 1038
+  3600/3721  killed so far 1137
+
+dim W distribution: {0: 1313, 1: 1447, 2: 718, 3: 230, 4: 13}
+killed by Lemma B (exact, all beta>2, all t): 1190/3721

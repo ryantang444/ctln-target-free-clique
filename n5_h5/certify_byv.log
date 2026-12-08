@@ -1,0 +1,44 @@
+
+================ code 70118 ================
+  a_0(s): POSITIVE on s>0  -- no roots in (0,inf), p(1) = 905690
+  a_1(s): POSITIVE on s>0  -- no roots in (0,inf), p(1) = 1823506
+  a_2(s): NOT positive  -- has 1 root(s) in (0,inf): [19.47421562544973]
+  a_3(s): NOT positive  -- has 2 root(s) in (0,inf): [12.6332495807108, 40.64674024507143]
+  a_4(s): NOT positive  -- has 2 root(s) in (0,inf): [12.6332495807108, 12.6332495807108]
+  ==> this primitive does not close it
+
+================ code 74883 ================
+  a_0(s): POSITIVE on s>0  -- no roots in (0,inf), p(1) = 82208
+  a_1(s): POSITIVE on s>0  -- no roots in (0,inf), p(1) = 152224
+  a_2(s): NOT positive  -- has 2 root(s) in (0,inf): [1.2978579037328155, 1.4220986586076412]
+  a_3(s): NOT positive  -- has 2 root(s) in (0,inf): [1.319451735273104, 1.3736553659087694]
+  a_4(s): POSITIVE on s>0  -- no roots in (0,inf), p(1) = 4595
+  ==> this primitive does not close it
+
+================ code 76900 ================
+  a_0(s): POSITIVE on s>0  -- no roots in (0,inf), p(1) = 30710
+  a_1(s): POSITIVE on s>0  -- no roots in (0,inf), p(1) = 28420
+  a_2(s): NOT positive  -- has 2 root(s) in (0,inf): [0.8572527619246915, 0.9347634301815076]
+  a_3(s): NOT positive  -- has 2 root(s) in (0,inf): [0.8372885657659346, 0.9263002603655912]
+  a_4(s): POSITIVE on s>0  -- no roots in (0,inf), p(1) = 1310
+  ==> this primitive does not close it
+
+================ code 76966 ================
+  a_0(s): POSITIVE on s>0  -- no roots in (0,inf), p(1) = 650000
+  a_1(s): POSITIVE on s>0  -- no roots in (0,inf), p(1) = 1225600
+  a_2(s): POSITIVE on s>0  -- no roots in (0,inf), p(1) = 877440
+  a_3(s): POSITIVE on s>0  -- no roots in (0,inf), p(1) = 281728
+  a_4(s): POSITIVE on s>0  -- no roots in (0,inf), p(1) = 34160
+  ==> CERTIFIED: -D4num > 0 on the whole legal region, so D4 < 0 everywhere and K is never stable.
+
+================ code 79298 ================
+  a_0(s): POSITIVE on s>0  -- no roots in (0,inf), p(1) = 567704
+  a_1(s): POSITIVE on s>0  -- no roots in (0,inf), p(1) = 1168558
+  a_2(s): POSITIVE on s>0  -- no roots in (0,inf), p(1) = 915312
+  a_3(s): POSITIVE on s>0  -- no roots in (0,inf), p(1) = 318952
+  a_4(s): POSITIVE on s>0  -- no roots in (0,inf), p(1) = 41540
+  ==> CERTIFIED: -D4num > 0 on the whole legal region, so D4 < 0 everywhere and K is never stable.
+
+2/5 closed by the coefficient-wise primitive.
+closed: [76966, 79298]
+open  : [70118, 74883, 76900]
