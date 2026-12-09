@@ -72,10 +72,21 @@ Both produced confident wrong answers rather than visible errors:
 
 ## Status
 
-Unpublished and unrefereed. One external input is taken on faith and not
-reverified here: Curto–Geneson–Morrison's Theorem 1.6, that any stable fixed
-point of size ≤ 4 is a target-free clique regardless of ambient graph size.
-That is what reduces n = 5 to the full-support case, so it is the single
-load-bearing citation. `paper2/writeup2.tex` §10.6 states precisely which
-claims are closed-form theorems, which are per-class exact computations, and
-which are machine-generated certificates.
+Unpublished and unrefereed. One external input carries the reduction and is
+not re-proved here: Curto–Geneson–Morrison's Theorem 1.6, that any stable
+fixed point of size ≤ 4 is a target-free clique regardless of ambient graph
+size. That is what reduces n = 5 to the full-support case, so it is the single
+load-bearing citation ([arXiv:1909.02947](https://arxiv.org/abs/1909.02947),
+v3; journal version *Adv. Appl. Math.* **154** (2024), 102652).
+
+Its **statement** has been checked against arXiv v3 — it is Theorem 1.6 there,
+it reads as quoted in the paper, and it quantifies over supports of size ≤ 4
+inside an ambient graph of *arbitrary* size, which is the reading the
+reduction needs. (The abstract's phrase "graphs of size n ≤ 4" invites the
+weaker reading; the theorem is the stronger one. That source also states the
+consequence we use: counterexamples can occur only in subgraphs of size ≥ 5.)
+Its **proof** has not been independently checked — that is the top open item.
+
+`paper2/writeup2.tex` §10.6 states precisely which claims are closed-form
+theorems, which are per-class exact computations, and which are
+machine-generated certificates.

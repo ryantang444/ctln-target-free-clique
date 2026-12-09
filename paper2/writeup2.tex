@@ -1832,11 +1832,19 @@ honestly its ingredients are described, we spell out precisely what rests on
 what.
 
 \begin{enumerate}
-\item \textbf{One external input, not verified here.}
+\item \textbf{One external input, whose proof we do not re-prove.}
 Proposition~\ref{prop:reduction} uses Theorem~\ref{thm:n4}
-(\cite{curto2024stable}) to discard all supports of size $\le4$. We take
-that theorem from the literature. Everything downstream of it we have
-verified independently.
+(\cite{curto2024stable}) to discard all supports of size $\le4$. Everything
+downstream of it we have verified independently. Of the theorem itself we
+have checked the \emph{statement} against arXiv:1909.02947v3, where it is
+Theorem~1.6 and reads verbatim as quoted here --- in particular it quantifies
+over supports $\sigma$ with $|\sigma|\le4$ inside an ambient graph of
+\emph{arbitrary} size, not over graphs with four nodes, which is the reading
+Proposition~\ref{prop:reduction} requires and the one the paper's abstract
+(``graphs of size $n\le4$'') could be misread against. That source draws the
+same consequence we rely on: counterexamples to the conjecture can occur only
+in subgraphs of size at least five. We have \emph{not} independently checked
+its proof, and it remains the single load-bearing citation.
 \item \textbf{Closed-form and hand-checkable.}
 Lemmas~\ref{lem:quadrant}, \ref{lem:zerorow}, \ref{lem:e2},
 \ref{lem:exacteig}, \ref{lem:certificate},
