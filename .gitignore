@@ -32,3 +32,8 @@ paper2/*.toc
 __pycache__/
 *.pyc
 .DS_Store
+
+# --- Lean build products (formal/) -----------------------------------------
+# .lake holds the toolchain's build output plus a ~6 GB Mathlib checkout.
+# Regenerate with:  cd formal && lake exe cache get && lake build
+formal/.lake/

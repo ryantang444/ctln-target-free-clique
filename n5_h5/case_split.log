@@ -1,0 +1,35 @@
+==========================================================================
+SEC 1  the triangle hypothesis on the 154 Stage-C survivors
+   all 154  : T=0 on  56/154, Delta<=0 on  42, T=0 AND Delta<=0 on  37
+   119 h=5  : T=0 on  39/119, Delta<=0 on  23, T=0 AND Delta<=0 on  22
+   35 h<=4  : T=0 on  17/ 35, Delta<=0 on  19, T=0 AND Delta<=0 on  15
+   ==> 'all survivors contain a triangle' is FALSE (39 of 119 h=5
+       survivors have no directed nonedge triangle at all).
+
+==========================================================================
+SEC 2  the correct dichotomy, after the sharp e3 corollary
+   sharp e3 kills 32 of the 154  -> 122 left
+   of the 97 h=5 classes left: T>0 or Delta>0 holds for 97/97  (violations 0)
+   of those, 17 have T=0 but Delta>0 -- the cases the
+   triangle hypothesis misses
+
+==========================================================================
+SEC 3  the cycle lemma, and the girth of the survivors
+   permitted h=5 classes whose nonedge digraph is acyclic: 0  (lemma predicts 0)
+   707 permitted          girth: {2: 677, 3: 26, 4: 3, 5: 1}
+   154 survivors          girth: {2: 134, 3: 18, 4: 2}
+   122 after sharp e3     girth: {2: 102, 3: 18, 4: 2}
+   Lemma B's fatal threshold Re mu <= -1/2 is met by pure cycles of
+   length 2, 3 and 5 but NOT 4 -- so girth alone does not split the
+   survivors; admissibility of the cycle eigenvector is what decides,
+   and that is per-class exact linear algebra (lemmaB_krylov.py).
+
+==========================================================================
+SEC 4  statistic vectors do NOT compress (negative result)
+   707 permitted   :  707 classes ->  641 distinct statistic vectors
+   154 survivors   :  154 classes ->  147 distinct statistic vectors
+   multiplicity distribution on the 154: {1: 141, 2: 5, 3: 1}
+   ==> enumerating statistic vectors is no cheaper than enumerating
+       graphs.  This route to de-enumeration is closed.
+
+ALL CHECKS PASSED

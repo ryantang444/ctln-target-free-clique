@@ -18,6 +18,23 @@ corrects them, that is flagged explicitly.
 >   cutoff that silently drops 110 genuinely permitted classes at β=20000.
 > * The stale documents (`paper/`, `n5_proof/PROOF.md`, `../WRITEUP.md`) have
 >   had §8's corrections applied (§10 item 4).
+>
+> **Update 2026-12-14 — `DEENUM.md`, three attempts at removing the
+> enumeration.** §10 item 3 is done and then some: `closed_forms.py` puts every
+> `e_k` (to e5) and every Hurwitz determinant into closed form in 12
+> combinatorial statistics, and **Stage D's 141 machine certificates become one
+> theorem** (154/154 agreement, residue exactly the 13 stragglers). Three
+> things to carry forward:
+> * **The density route has a ceiling.** The bare `e_k` threshold is
+>   `C(n,2)/(k−1)`, saturating at `n/2`. `e6` and beyond cannot help.
+> * **`D4 = D2·A − B² = −Res_z(h,g)`**, with `A = e3e4−e2e5`, `B = e1e4−e5`.
+>   This *derives* everything §6 observed about the degenerate classes — the
+>   `(w+e1)(even quartic)` factorisation, the simultaneous `D2=D3=D4=0`, the
+>   squared degree-12 factor (it is exactly `Res_v(D2,B)`), and the CAD's
+>   critical slices. It also closes **76966** in one line (`A < 0` everywhere)
+>   and predicts in advance that exactly 74883 and 76900 are degenerate.
+> * **It still does not close 74883/76900**, and `DEENUM.md` §3d records a new
+>   trap: a 41×41 decade grid wrongly reports that it does.
 
 ## Headline
 
@@ -549,14 +566,16 @@ n5_h5/
    decomposition decides it exactly, and is strictly more general than SOS
    (it handles the Motzkin polynomial, which is not a sum of squares). No
    solver is needed and none should be installed for this.
-3. **PARTLY DONE (§3b).** The general-n e2 threshold is `L ≥ C(n,2)`, not an
-   `n−1`-type bound — that guess in the earlier version of this list was
-   wrong. The e3 bound halves it to `C(n,2)/2` under two side conditions, and
-   what it says about n=6 is specific and useful: Geneson's example clears the
-   e3 threshold (L=11 ≥ 8) and survives *only* because its nonedge digraph has
-   4 directed triangles. **Remaining:** e4, for which the t⁰ part is already
-   in closed form at every n (§3b, last paragraph) and only the t¹ part is
-   missing. This is still the direction I'd pursue.
+3. ~~**PARTLY DONE (§3b).**~~ **DONE 2026-12-14 — see `DEENUM.md`.** The e4
+   `t¹` part is derived at general n, and in fact every `e_k` up to e5 and
+   hence D2, D3, D4 are now closed-form in 12 combinatorial statistics; Stage D
+   reproduces 154/154 as a theorem rather than machine output. **But the
+   direction has a proved ceiling:** the bare `e_k` threshold is
+   `C(n,2)/(k−1)`, so the method saturates at `C(n,2)/(n−1) = n/2` and can
+   never exclude a Geneson-like graph. Do not invest in `e6` or larger n by
+   density — chase the triangle/Δ side conditions, as §3b already concluded.
+   (The earlier guess of an `n−1`-type bound was wrong; the e2 threshold is
+   `L ≥ C(n,2)`.)
 4. **DONE 2026-12-07.** `paper/writeup.tex` carries a superseded banner and
    the §6.2 "explicitly open" → "effectively open" fix; `n5_proof/PROOF.md` is
    retitled "Towards n=5…" with a banner naming both of its defects;

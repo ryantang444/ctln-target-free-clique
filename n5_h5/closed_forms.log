@@ -1,0 +1,101 @@
+==========================================================================
+SEC 1  motif extraction, with the coefficient-consistency assertion
+  n=3, k=3:
+    b^0  coeff   3  r=0  x   1 monomials       ()
+    b^1  coeff  -1  r=2  x   6 monomials  L    ((0, 1),)
+    b^2  coeff  -1  r=2  x   3 monomials  P    ((0, 1), (1, 0))
+    b^2  coeff   1  r=3  x   6 monomials  Pi   ((0, 1), (1, 2))
+  n=4, k=4:
+    b^0  coeff   4  r=0  x   1 monomials       ()
+    b^1  coeff  -1  r=2  x  12 monomials  L    ((0, 1),)
+    b^2  coeff  -2  r=2  x   6 monomials  P    ((0, 1), (1, 0))
+    b^2  coeff   1  r=3  x  24 monomials  Pi   ((0, 1), (1, 2))
+    b^3  coeff   1  r=3  x   8 monomials  T    ((0, 1), (1, 2), (2, 0))
+    b^3  coeff   1  r=4  x  12 monomials  DE   ((0, 1), (1, 0), (2, 3))
+    b^3  coeff  -1  r=4  x  24 monomials  Pi3  ((0, 1), (1, 2), (2, 3))
+  n=5, k=5:
+    b^0  coeff   5  r=0  x   1 monomials       ()
+    b^1  coeff  -1  r=2  x  20 monomials  L    ((0, 1),)
+    b^2  coeff  -3  r=2  x  10 monomials  P    ((0, 1), (1, 0))
+    b^2  coeff   1  r=3  x  60 monomials  Pi   ((0, 1), (1, 2))
+    b^3  coeff   2  r=3  x  20 monomials  T    ((0, 1), (1, 2), (2, 0))
+    b^3  coeff   1  r=4  x  60 monomials  DE   ((0, 1), (1, 0), (2, 3))
+    b^3  coeff  -1  r=4  x 120 monomials  Pi3  ((0, 1), (1, 2), (2, 3))
+    b^4  coeff   1  r=4  x  15 monomials       ((0, 1), (1, 0), (2, 3), (3, 2))
+    b^4  coeff  -1  r=4  x  30 monomials       ((0, 1), (1, 2), (2, 3), (3, 0))
+    b^4  coeff  -1  r=5  x  60 monomials       ((0, 1), (1, 0), (2, 3), (3, 4))
+    b^4  coeff  -1  r=5  x  40 monomials       ((0, 1), (1, 2), (2, 0), (3, 4))
+    b^4  coeff   1  r=5  x 120 monomials       ((0, 1), (1, 2), (2, 3), (3, 4))
+  all iso-type consistency assertions passed
+
+==========================================================================
+SEC 2  verify e1..e5 against true principal minors (n=5)
+   e1: 25/25 exact
+   e2: 25/25 exact
+   e3: 25/25 exact
+   e4: 25/25 exact
+   e5: 25/25 exact
+
+==========================================================================
+SEC 3  the general-n e4 closed form (the item sec.3b left open)
+   n=4: 8/8 exact
+   n=5: 8/8 exact
+   n=6: 8/8 exact
+   n=7: 4/4 exact
+
+==========================================================================
+SEC 4  the general density threshold  L >= C(n,2)/(k-1)
+   verifying F_k = k C(n,k) - C(n-2,k-2) L b + O(b^2):
+     k=2 n=2: const 2 (=2), L-coeff -1 (=-1)  OK
+     k=2 n=3: const 6 (=6), L-coeff -1 (=-1)  OK
+     k=2 n=4: const 12 (=12), L-coeff -1 (=-1)  OK
+     k=2 n=5: const 20 (=20), L-coeff -1 (=-1)  OK
+     k=2 n=6: const 30 (=30), L-coeff -1 (=-1)  OK
+     k=2 n=7: const 42 (=42), L-coeff -1 (=-1)  OK
+     k=3 n=3: const 3 (=3), L-coeff -1 (=-1)  OK
+     k=3 n=4: const 12 (=12), L-coeff -2 (=-2)  OK
+     k=3 n=5: const 30 (=30), L-coeff -3 (=-3)  OK
+     k=3 n=6: const 60 (=60), L-coeff -4 (=-4)  OK
+     k=3 n=7: const 105 (=105), L-coeff -5 (=-5)  OK
+     k=4 n=4: const 4 (=4), L-coeff -1 (=-1)  OK
+     k=4 n=5: const 20 (=20), L-coeff -3 (=-3)  OK
+     k=4 n=6: const 60 (=60), L-coeff -6 (=-6)  OK
+     k=4 n=7: const 140 (=140), L-coeff -10 (=-10)  OK
+     k=5 n=5: const 5 (=5), L-coeff -1 (=-1)  OK
+     k=5 n=6: const 30 (=30), L-coeff -4 (=-4)  OK
+
+   thresholds C(n,2)/(k-1):
+      n |    e2    e3    e4    e5    e6  | max L
+      4 |   6.0   3.0   2.0   1.5   1.2  |  12
+      5 |  10.0   5.0   3.3   2.5   2.0  |  20
+      6 |  15.0   7.5   5.0   3.8   3.0  |  30
+      7 |  21.0  10.5   7.0   5.2   4.2  |  42
+      8 |  28.0  14.0   9.3   7.0   5.6  |  56
+      9 |  36.0  18.0  12.0   9.0   7.2  |  72
+     10 |  45.0  22.5  15.0  11.2   9.0  |  90
+   method saturates at C(n,2)/(n-1) = n/2.
+
+==========================================================================
+SEC 5  the sharp n=5 e3 corollary: the density hypothesis is free
+   coefficients of s*e3 at n=5 with T=0 (symbolic in L,P,Delta):
+     s^3   : -3*P
+     s^2   : Delta - 12*P
+     s^1   : 4*Delta - 3*L - 12*P + 10
+     s^0   : 4*Delta - 6*L + 30
+     v s^2 : Delta
+     v s^1 : 4*Delta - 3*L
+     v s^0 : 4*Delta - 6*L + 30
+   with L>=5 (Lemma C, permitted h=5), Delta<=0, P>=0:
+     s^0 = 30-6L+4D <= 0,  v s^1 = -3L+4D <= -15 < 0  ==> e3 < 0
+   so: permitted, h=5, T=0, Delta<=0  ==>  e3 < 0.  No density
+   hypothesis.  Hence every permitted h=5 graph surviving e2 and e3
+   has T > 0 or Delta > 0.
+
+==========================================================================
+SEC 6  STAGE D AS A THEOREM: closed forms vs per-matrix certificates
+   agreement on the 154 Stage-C survivors: 154/154, disagreements 0
+   residue (no closed-form certificate): [819, 4915, 4917, 4919, 13107, 13109, 13110, 13111, 70118, 74883, 76900, 76966, 79298]
+   == exactly the 13 named stragglers.  Stage D is now a theorem:
+      a sign condition on polynomials in 12 integer statistics.
+
+ALL CHECKS PASSED

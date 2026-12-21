@@ -1,0 +1,102 @@
+==========================================================================
+SEC 1  the identity, symbolically in e1..e5
+   D3 - (e3*D2 - e1*B)      = 0
+   D4 - (D2*A - B^2)        = 0
+   D4 + Res_z(h,g)          = 0
+   ==> D3 = e3 D2 - e1 B,  D4 = D2 A - B^2 = -Res_z(h,g).  Exact.
+   h = e1 g  <=>  D2 = 0 and B = 0  <=>  p = (w+e1)(w^4+e2w^2+e4)
+
+==========================================================================
+SEC 2  Res_v(numer D2, numer B) == sec.6's degree-12 factor
+   code 74883: primitive part degree 12
+     computed [9, 168, 942, 1078, -3704, -9952, 2912, 25376, 8000, -34560, -13568, 18432, 9216]
+     sec.6    [9, 168, 942, 1078, -3704, -9952, 2912, 25376, 8000, -34560, -13568, 18432, 9216]
+     MATCH: True
+   code 76900: primitive part degree 12
+     computed [27, 462, 2895, 8456, 12512, 5152, -6608, -1920, 13824, 2048, -18688, -6144, 4096]
+     sec.6    [27, 462, 2895, 8456, 12512, 5152, -6608, -1920, 13824, 2048, -18688, -6144, 4096]
+     MATCH: True
+
+==========================================================================
+SEC 3  at the common zero: the factorisation and the eigenvalues
+
+   --- code 74883:  s0 = 1.3541859816130821 ---
+     v0 = 2.87012914635685835   numer D2 = 5.97409e-59   numer B = 1.92044e-12
+       eigenvalues of K: (19.2895038 + 1.024400671e-61j), (1.541752475 - 2.682949179j), (-1.541752475 - 2.682949179j), (1.541752475 + 2.682949179j), (-1.541752475 + 2.682949179j)
+       -> a real root plus a quartet symmetric about the
+          imaginary axis, so two have negative real part:
+          NOT a stable point.  (One line, no probing.)
+
+   --- code 76900:  s0 = 0.8796152231086649 ---
+     v0 = 4.57237793523884431   numer D2 = 7.96546e-59   numer B = -6.8307e-13
+       eigenvalues of K: (36.67508809 + 4.155726404e-61j), (-1.732903957 - 1.832646799j), (-1.732903957 + 1.832646799j), (1.732903957 - 1.832646799j), (1.732903957 + 1.832646799j)
+       -> a real root plus a quartet symmetric about the
+          imaginary axis, so two have negative real part:
+          NOT a stable point.  (One line, no probing.)
+
+==========================================================================
+SEC 4  classification: which stragglers are degenerate?
+   degenerate <=> {D2=0} meets {B=0} inside the open quadrant
+      819: 0 positive s-roots; common zero in the open quadrant: NONE
+     4915: 0 positive s-roots; common zero in the open quadrant: NONE
+     4917: 4 positive s-roots; common zero in the open quadrant: NONE
+     4919: 2 positive s-roots; common zero in the open quadrant: NONE
+    13107: 0 positive s-roots; common zero in the open quadrant: NONE
+    13109: 0 positive s-roots; common zero in the open quadrant: NONE
+    13110: 0 positive s-roots; common zero in the open quadrant: NONE
+    13111: 0 positive s-roots; common zero in the open quadrant: NONE
+    70118: 1 positive s-roots; common zero in the open quadrant: NONE
+    74883: 2 positive s-roots; common zero in the open quadrant: (s=1.3541859816, v=2.8701291464)
+    76900: 2 positive s-roots; common zero in the open quadrant: (s=0.8796152231, v=4.5723779352)
+    76966: 0 positive s-roots; common zero in the open quadrant: NONE
+    79298: 0 positive s-roots; common zero in the open quadrant: NONE
+
+   degenerate classes predicted: [74883, 76900]
+   == exactly the two sec.6 found the hard way.
+
+==========================================================================
+SEC 5  the necessary condition  D2 > 0 AND A > 0  (from B^2 >= 0)
+   Step 1: is A sign-definite?  If numer(A) has all nonpositive
+   coefficients then A < 0 on the whole open quadrant, and the class
+   closes in ONE LINE: D2 <= 0 is fatal, and D2 > 0 with A < 0 gives
+   D4 = D2 A - B^2 < 0, also fatal.
+      819: numer(A) 23 terms,  9 positive
+     4915: numer(A) 23 terms, 10 positive
+     4917: numer(A) 24 terms, 14 positive
+     4919: numer(A) 23 terms, 12 positive
+    13107: numer(A) 23 terms, 11 positive
+    13109: numer(A) 23 terms, 11 positive
+    13110: numer(A) 23 terms, 11 positive
+    13111: numer(A) 23 terms, 11 positive
+    70118: numer(A) 18 terms, 16 positive
+    74883: numer(A) 23 terms, 14 positive
+    76900: numer(A) 24 terms, 16 positive
+    76966: numer(A) 24 terms,  0 positive   *** A < 0 EVERYWHERE -> ONE-LINE CLOSURE ***
+    79298: numer(A) 24 terms, 16 positive
+
+   classes closed outright by A < 0: [76966]
+   (76966's stage-F certificate was a Sturm argument on D4; this
+    replaces it with a single coefficient-sign check on A.)
+
+   Step 2: for the rest, is {D2>0} n {A>0} empty?  Sampled with
+   EXACT RATIONALS, one per cell of the critical-slice decomposition
+   of both curves -- NOT on a decade grid.  A decade grid reports
+   'empty' for 74883 and 76900, and is wrong: the region where both
+   are positive is thin.  (Same shape as the project's trap 2 -- a
+   coverage gap disguised as a filter.)
+      74883: 7 s-slices; exact points with BOTH A>0 and D2>0: 2
+              witness s=11240696/9103929, v=122887649/9994292
+              there D4 = -144756641213143648822096161761721374309812729148158904575839303655357670711123886638621507150118775951809467461949403763301136681937/9733960804042725318235602124702596844244866975848672594008116628137700620959964136145207669562007227787870025143854196342784 (<= 0, consistent)
+      76900: 8 s-slices; exact points with BOTH A>0 and D2>0: 1
+              witness s=2321648/2714729, v=883365005/9929128
+              there D4 = -523942307972787328921752935529289695423448519032402791974000161797311055304034902819899274708383344144826401647196261754814253/47960619883711558394385075434544086043627963140954657136407087209509268974194559034417177431682896063427344682975232 (<= 0, consistent)
+      79298: 7 s-slices; exact points with BOTH A>0 and D2>0: 0
+
+   So for 74883 and 76900 the necessary condition is NOT violated:
+   both D2>0 and A>0 occur, and there B^2 still dominates D2*A.
+   That is a genuinely two-dimensional inequality, which is why the
+   full-quadrant claim still rests on cad_exact.py.  The identity
+   explains and localises the degeneracy and closes 76966 outright;
+   it does not replace the decision procedure for these two.
+
+ALL CHECKS PASSED
