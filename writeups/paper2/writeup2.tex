@@ -33,7 +33,9 @@
 in Combinatorial Threshold-Linear Networks, \\
 and the Target-Free Clique Conjecture at $n=5$}
 \author{}
-\date{\today}
+\date{\today\\[0.9em]
+{\normalsize Code, data and the Lean verification:\\
+\url{https://github.com/ryantang444/ctln-target-free-clique}}}
 
 \begin{document}
 \maketitle
@@ -2098,7 +2100,53 @@ graph with a comfortable margin above the $-\tfrac12$ barrier \emph{and} an
 embedded target-free clique remains open.
 \end{enumerate}
 
-\appendix
+%======================================================================
+\section{Coda: What AI's Entry into Mathematics Means}
+\label{sec:coda}
+%======================================================================
+
+\begin{flushright}\itshape\small
+A personal reflection, offered as opinion rather than result.
+\end{flushright}
+
+\noindent
+I took on this project to better understand what AI's entry into mathematics
+means more broadly. I will end with a few thoughts on where the space is
+going.
+
+The first thing I noticed was how easy it was. Solving the problem took almost
+no work. I prompted the AI a few times, it worked for about thirty minutes, and
+we were ninety percent of the way there. I closed the last ten percent by
+having a second AI check the work, then feeding that review back to the first
+one and asking it to fix the gaps. After one or two more prompts to verify the
+basic lemmas in Lean, we were done.
+
+If producing a proof takes a few prompts, then the proof itself is no longer
+the scarce thing. As Pascal said at the end of my presentation, the proof will
+no longer be king. Anyone can generate one, so results will depend more on
+compute, and they will not build careers the way they used to.
+
+I think the value shifts to deciding what is worth proving. The AI is very good
+at working inside the rules we have already built. For now it does not seem to
+produce genuinely new frameworks or ideas, although that may change. The
+motivation for a problem, and the creation of new definitions and axioms, stays
+human work for the moment.
+
+The AI also has a huge breadth of knowledge, which makes connecting fields much
+easier. Many of the new proofs are a kind of brute-force search through the
+space of related problems. But turning a proof into human knowledge is a
+separate layer of work, especially in the basic sciences. Someone has to
+understand the result, place it in context, and explain why it matters.
+
+I also think mathematicians will find value in interdisciplinary areas such as
+neuroscience. As in my project, deep knowledge of another field helps you read
+results that sit next to it. That understanding can motivate new experiments,
+and with AI assistance the field can move further.
+
+Looking back on my degree, I have almost no regrets about studying mathematics.
+I think the point of an undergraduate education is to learn a framework that
+shapes how you think for the rest of your life. Math still does that very well,
+and it taught me a lot.\appendix
 \section*{Appendix: Reproducibility}
 
 All computations were performed in Python, using \texttt{numpy} for the
