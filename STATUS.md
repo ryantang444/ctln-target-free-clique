@@ -1,6 +1,6 @@
 # CTLN project — full status (read this first in a fresh session)
 
-> ## UPDATE 2026-12-05: n=5 IS CLOSED. READ `n5_h5/RESULTS.md` FIRST.
+> ## UPDATE 2026-12-05: n=5 IS CLOSED. READ `code/n5_h5/RESULTS.md` FIRST.
 >
 > h=5 (the case this file calls "NOT ATTEMPTED … genuinely unknown whether it
 > closes at all") is done, and so is all of n=5. Every one of the 1,048,575
@@ -36,30 +36,30 @@
 >    is exactly **0**, approached as β→2⁺ and never attained. There is no uniform
 >    gap, which is why no perturbative argument can work.
 >
->  The restructured paper is `paper2/writeup2.tex` (30 pp., compiles clean);
-> `paper2/README.md` lists exactly what changed and which claims were fixed.
-> The old `paper/` now carries a superseded banner.
+>  The restructured paper is `writeups/paper2/writeup2.tex` (30 pp., compiles clean);
+> `writeups/paper2/README.md` lists exactly what changed and which claims were fixed.
+> The old `writeups/paper/` now carries a superseded banner.
 >
 > ## UPDATE 2026-12-07: the follow-up items in `RESULTS.md` §10 are done.
 >
 > * **The SOS/SDP gap is closed without an SDP.** The two degenerate classes
 >   are decided by an exact sign-invariant decomposition of the quadrant
->   (`n5_h5/cad_exact.py`, RESULTS §6b); the witness is three Sturm root counts
+>   (`code/n5_h5/cad_exact.py`, RESULTS §6b); the witness is three Sturm root counts
 >   at three small rationals. **Do not install a solver for this** — the
 >   method is strictly more general than SOS.
-> * **The density bound now goes to e3** (`n5_h5/density_e3.py`, RESULTS §3b):
+> * **The density bound now goes to e3** (`code/n5_h5/density_e3.py`, RESULTS §3b):
 >   `L ≥ C(n,2)/2` at every n when the nonedge digraph has no directed
 >   triangle and σ ≤ nP — half the e2 threshold. Geneson's n=6 example escapes
 >   *precisely* by violating those side conditions (T=4), which says the
 >   nonedge triangle count is the thing to chase next, not density.
 > * **`search_n5_largebeta.py` is clean of the large-t bug but has another
->   one** (`n5_h5/recheck_largebeta.py`, RESULTS §8.6): its t never exceeds
+>   one** (`code/n5_h5/recheck_largebeta.py`, RESULTS §8.6): its t never exceeds
 >   5.994, so item 3 below is a false alarm for *that* script — but its
 >   absolute `EPS_POS = 1e-9` permittedness cutoff silently drops 110 of the
 >   707 ever-permitted classes at β=20000 (all 110 confirmed permitted by
 >   exact arithmetic). It must not be quoted as having closed the β>4 gap.
-> * **The stale documents are corrected**: `paper/writeup.tex` and
->   `n5_proof/PROOF.md` carry superseded banners, `PROOF.md` is retitled, and
+> * **The stale documents are corrected**: `writeups/paper/writeup.tex` and
+>   `code/n5_proof/PROOF.md` carry superseded banners, `PROOF.md` is retitled, and
 >   `WRITEUP.md` now states Geneson's 3-neuron result correctly (a nested
 >   stable–stable pair). The `L ≥ h+1` claim is dropped in all of them.
 >   **Note item 1 below is therefore now historical**, and so is the "fix
@@ -88,19 +88,19 @@ was found and fixed partway through; don't repeat it.
 4. **Contribution 2 (the big one) — DONE as of 2026-12-05.** The
    "target-free clique conjecture" is known true for n≤4, known false at
    n=6, and n=5 was the one open case. **All of n=5 is now closed**, h=5
-   included. Full record in `n5_h5/RESULTS.md`; the stale original text of
+   included. Full record in `code/n5_h5/RESULTS.md`; the stale original text of
    this item (which said h=5 was "not yet attempted") has been removed.
    Honest one-line description of the proof: *a computer-assisted proof,
    exhaustive over 9,607 isomorphism classes, in which every step is exact
    because three structural lemmas remove the (β,t) parameter continuum.*
    It is NOT a proof you read end-to-end by hand — see the anatomy table in
-   `paper2/README.md` before describing it to anyone.
-5. Wrote a full LaTeX paper. **`paper/writeup.tex` is SUPERSEDED** — it
+   `writeups/paper2/README.md` before describing it to anyone.
+5. Wrote a full LaTeX paper. **`writeups/paper/writeup.tex` is SUPERSEDED** — it
    still claims n=5 only as "strong evidence" with a flagged finite-t gap,
    and still carries the fact-check inaccuracies listed below. The current
-   paper is **`paper2/writeup2.tex`** (26 pp., compiles clean with three
+   paper is **`writeups/paper2/writeup2.tex`** (26 pp., compiles clean with three
    `pdflatex` passes), which fixes all of them and restructures the whole
-   thing around the three general lemmas. `paper2/README.md` is the diff.
+   thing around the three general lemmas. `writeups/paper2/README.md` is the diff.
 
 ## Where everything lives
 
@@ -191,12 +191,12 @@ zero — these turn out to be nodes bidirectionally connected to
 | 2 | 3 | **Closed, 2-line proof.** Stability needs L≥h+1=3 (L = total 1-entries in N), but 2 nonisolated indices can have at most L=2. Contradiction, for any ambient size. |
 | 3 | 2 | **Closed.** L=h=3 (pure 3-cycle): exact eigenvector argument, all t, zero computation. L∈{4,5,6}: 6 isomorphism classes, 4 close with clean factored Hurwitz certificates, 2 close via dense numeric verification only. |
 | 4 | 1 | **Closed.** L=h=4 (single 4-cycle or two 2-cycles): same exact eigenvector trick, zero new work. L∈{5,...,12}: 171 isomorphism classes, all closed (143 via a single always-negative quantity, 28 via dense joint permitted+stable numeric check). None closed via a hand-checkable factored certificate the way several h=3 cases were — this is numerical, just very thorough (individualized dense sampling per class, not a shared coarse grid). |
-| 5 | 0 | **CLOSED 2026-12-05 — see `n5_h5/RESULTS.md`.** (Original note below, now obsolete.) This is the hard case: no free eigenvalue to factor out (dim of the trivial eigenspace is r-1 = -1, meaningless — there is no hub vertex at all), full degree-5 characteristic polynomial, and — importantly — this is exactly the regime where Geneson's real n=6 counterexample lives structurally (no hub vertices there either). Likely needs real cleverness, not just more casework; genuinely unknown how long this takes or whether it closes at all this way. |
+| 5 | 0 | **CLOSED 2026-12-05 — see `code/n5_h5/RESULTS.md`.** (Original note below, now obsolete.) This is the hard case: no free eigenvalue to factor out (dim of the trivial eigenspace is r-1 = -1, meaningless — there is no hub vertex at all), full degree-5 characteristic polynomial, and — importantly — this is exactly the regime where Geneson's real n=6 counterexample lives structurally (no hub vertices there either). Likely needs real cleverness, not just more casework; genuinely unknown how long this takes or whether it closes at all this way. |
 
 **The honest overall claim right now**: the conjecture holding at n=5 is
 proven in closed form for every graph with at least one hub vertex
 (h≤4), and remains computational-only (the original exhaustive search,
-`n5_search/search_n5_full.py` + `search_n5_largebeta.py`) for h=5. The
+`code/n5_search/search_n5_full.py` + `search_n5_largebeta.py`) for h=5. The
 h=5 computational result is itself solid (exhaustive over all graphs,
 cross-checked by an independent large-β sweep that closed a real
 coverage gap a reviewer found) — it's the *proof* that's incomplete
@@ -225,16 +225,16 @@ there, not the *evidence*.
   theorem, finding an actual stable example took real engineering, and
   h=5 (no hub at all) is exactly where that engineering lives.
 
-## Known issues — ALL FIXED (2026-12-07), in `paper2/` *and* in the old files
+## Known issues — ALL FIXED (2026-12-07), in `writeups/paper2/` *and* in the old files
 
-Items 1–3 were fixed in `paper2/writeup2.tex` on 2026-12-05 and have now been
-applied to the superseded files as well: `paper/writeup.tex` and
-`n5_proof/PROOF.md` carry banners and the specific claim fixes, `PROOF.md` is
+Items 1–3 were fixed in `writeups/paper2/writeup2.tex` on 2026-12-05 and have now been
+applied to the superseded files as well: `writeups/paper/writeup.tex` and
+`code/n5_proof/PROOF.md` carry banners and the specific claim fixes, `PROOF.md` is
 retitled, and `WRITEUP.md`'s understatement of Geneson's 3-neuron result is
 corrected. Item 4 was already fixed in code. **Nothing below is outstanding**;
 the list is kept as the record of what was wrong and where.
 
-1. **`n5_proof/PROOF.md` and `paper/writeup.tex` Section 9's title**
+1. **`code/n5_proof/PROOF.md` and `writeups/paper/writeup.tex` Section 9's title**
    overclaim: say "Holds at n=5" when the honest status is "strong
    evidence plus an exact asymptotic obstruction, closed-form for h≤4,
    computational for h=5." Fix the section title and the standalone
@@ -247,7 +247,7 @@ the list is kept as the record of what was wrong and where.
    than what we found in the CTLN case (where the smaller subsets are
    unstable). The LaTeX paper already states this correctly in Section
    6.1; only WRITEUP.md needs the fix.
-3. **Both `WRITEUP.md` and `paper/writeup.tex` Section 6.2** say Geneson's
+3. **Both `WRITEUP.md` and `writeups/paper/writeup.tex` Section 6.2** say Geneson's
    minimality paper left the CTLN question "explicitly open." Checked the
    actual paper's conclusion (pages 9-11) in full: it ends on a
    declarative contrast, never poses a literal question. Should say
@@ -255,7 +255,7 @@ the list is kept as the record of what was wrong and where.
 4. **The β>4 coverage gap** a reviewer flagged in the original n=5 search
    (only β∈(2.02,3.98) was tested, but β>4 with small t also reaches
    q<3) — **this one IS already fixed**, not just flagged:
-   `n5_search/search_n5_largebeta.py` tested β up to 20000 and confirmed
+   `code/n5_search/search_n5_largebeta.py` tested β up to 20000 and confirmed
    margin = exactly `1-β/2` throughout, no exceptions. Just need to fold
    this into the paper's Section 9 as a strengthening, not leave it as an
    unaddressed gap.
@@ -292,7 +292,7 @@ the list is kept as the record of what was wrong and where.
 
 ## Natural next step
 
-**SUPERSEDED — h=5 is closed. See `n5_h5/RESULTS.md` §10 for the real next
+**SUPERSEDED — h=5 is closed. See `code/n5_h5/RESULTS.md` §10 for the real next
 steps (write it up; optionally finish the two degenerate classes with an SOS
 witness; check how far Lemmas A/B/C generalise past n=5).** Original note:
 
@@ -302,7 +302,7 @@ embedded in a larger h=5 structure (the other nodes not cleanly isolated
 this time — unclear if the exact eigenvector argument survives this,
 needs checking from scratch). If not, this will likely need either a
 genuinely new idea, or accepting the existing exhaustive computational
-search (`n5_search/search_n5_full.py` + `search_n5_largebeta.py`) as the
+search (`code/n5_search/search_n5_full.py` + `search_n5_largebeta.py`) as the
 final word on h=5 and writing the paper's honest status accordingly
 (closed-form for h≤4, exhaustive-computational for h=5, overall
 "very strong evidence" rather than "theorem").

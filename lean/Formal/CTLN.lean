@@ -1,5 +1,5 @@
 /-
-# Formal verification of the lemmas derived in `n5_h5/DEENUM.md`
+# Formal verification of the lemmas derived in `code/n5_h5/DEENUM.md`
 
 Machine-checked counterparts of the *reasoning* steps found on 2026-12-14.
 Everything here is proved from scratch; there are no `sorry`s and no axioms
@@ -16,7 +16,7 @@ kinds:
   (b) THE CLOSED FORMS FOR e_k AS FUNCTIONS OF THE GRAPH -- e.g.
       `e4 = C(n,4) - C(n-2,2)P b^2 + ...`.  These are identities between a
       5x5 symbolic determinant and a motif expansion.  They are NOT verified
-      here: they were checked in `closed_forms.py` against true principal
+      here: they were checked in `code/n5_h5/closed_forms.py` against true principal
       minors for generic N at n = 4,5,6,7.  Formalising them would mean
       developing the motif expansion of `Matrix.det (1 + b * N)` inside Lean,
       which is a much larger project.  Do not read this file as certifying
@@ -187,7 +187,7 @@ for every *permitted* `h = 5` graph -- so the hypothesis is free and the
 theorem becomes purely structural.
 
 With `T = 0`, the coefficients of `s * e3` under `β = 2+s, t = (1+v)/s` are
-(computed in `closed_forms.py`, sec.5):
+(computed in `code/n5_h5/closed_forms.py`, sec.5):
 
     s³ : -3P              s²  : Δ - 12P
     s¹ : 10 - 3L - 12P + 4Δ   s⁰  : 30 - 6L + 4Δ
@@ -234,7 +234,7 @@ end SharpE3
 
 /-! ## 4. The density threshold `C(n,2)/(k-1)`
 
-`closed_forms.py` sec.4 verifies `F_k(β) = k·C(n,k) - C(n-2,k-2)·L·β + O(β²)`.
+`code/n5_h5/closed_forms.py` sec.4 verifies `F_k(β) = k·C(n,k) - C(n-2,k-2)·L·β + O(β²)`.
 The binding `s⁰` coefficient is `F_k(2)`, so with the other motif statistics
 zero the criterion `F_k(2) ≤ 0` reads `L ≥ k·C(n,k) / (2·C(n-2,k-2))`.  The
 closed form `C(n,2)/(k-1)` for that bound rests on the binomial identity

@@ -8,9 +8,9 @@ rational arithmetic throughout, no floating point in any load-bearing step).
 
 > **Where this sits (2026-12-07).** This document is Contribution 1 and is
 > still current as a standalone record; the same material appears as §6 of
-> `paper2/writeup2.tex`, which is the paper. The project's main result is
+> `writeups/paper2/writeup2.tex`, which is the paper. The project's main result is
 > elsewhere: the target-free clique conjecture is now **proved at n=5**
-> (`n5_h5/RESULTS.md`). Two claims in earlier versions of this file were
+> (`code/n5_h5/RESULTS.md`). Two claims in earlier versions of this file were
 > wrong and are fixed below — Geneson's 3-neuron example is a nested
 > stable–stable pair, and the CTLN minimality question is *effectively*,
 > not *explicitly*, open.

@@ -2,7 +2,7 @@
 
 > **SUPERSEDED (2026-12-07).** The conjecture *is* now proved at n=5, but not
 > by this document. The complete proof is `../n5_h5/RESULTS.md` (write-up:
-> `../paper2/writeup2.tex`), where every one of the 9,607 isomorphism classes
+> `../../writeups/paper2/writeup2.tex`), where every one of the 9,607 isomorphism classes
 > is settled exactly rather than on a grid. This file is kept as the
 > first-draft record; its title previously read "holds at n=5", which
 > overclaimed what the argument *in here* establishes — hence the retitle.

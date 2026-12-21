@@ -16,7 +16,7 @@ corrects them, that is flagged explicitly.
 > * **§8.6** — `search_n5_largebeta.py` re-checked. It is clean of the
 >   large-t bug, but has a different one: an absolute `1e-9` permittedness
 >   cutoff that silently drops 110 genuinely permitted classes at β=20000.
-> * The stale documents (`paper/`, `n5_proof/PROOF.md`, `../WRITEUP.md`) have
+> * The stale documents (`paper/`, `n5_proof/PROOF.md`, `../../WRITEUP.md`) have
 >   had §8's corrections applied (§10 item 4).
 >
 > **Update 2026-12-14 — `DEENUM.md`, three attempts at removing the
@@ -310,7 +310,7 @@ Two specifics worth not forgetting:
 * **Lemma B is not free either** — it needs `spec(N|_W)` per class. Cheap and
   exact, but a computation, not an inspection.
 
-The defensible framing, and the one `paper2/` uses: **the three obstructions
+The defensible framing, and the one `../../writeups/paper2/` uses: **the three obstructions
 eliminate the (β,t) continuum, not the graph count.** The enumeration stays
 exhaustive over all 9,607 classes throughout. What the lemmas buy is that
 each class is settled *exactly* rather than by sampling a two-parameter
@@ -524,7 +524,7 @@ filter.
 Nothing rests on this: permittedness is exactly decidable and t-free (Lemma A),
 L≥10 and the new e3 bound are closed form, and the 1−β/2 cap is Lemma B's
 theorem rather than that script's measurement. The script is corroboration,
-not evidence. (The paper never cited it; `rem:precision` in `paper2/` now
+not evidence. (The paper never cited it; `rem:precision` in `../../writeups/paper2/` now
 records both traps.)
 
 ## 9. Files
@@ -558,7 +558,7 @@ n5_h5/
 
 ## 10. What I would do next
 
-1. **Write it up.** DONE — `../paper2/writeup2.tex`, 30 pp., compiles clean.
+1. **Write it up.** DONE — `../../writeups/paper2/writeup2.tex`, 30 pp., compiles clean.
    Leads with the three general lemmas; n=5 is the corollary. Read §5b above
    before describing the proof's strength to anyone.
 2. ~~**Close §6 properly** with an SOS/Positivstellensatz witness.~~ **DONE
@@ -579,6 +579,6 @@ n5_h5/
 4. **DONE 2026-12-07.** `paper/writeup.tex` carries a superseded banner and
    the §6.2 "explicitly open" → "effectively open" fix; `n5_proof/PROOF.md` is
    retitled "Towards n=5…" with a banner naming both of its defects;
-   `../WRITEUP.md` now states Geneson's 3-neuron example correctly (a nested
+   `../../WRITEUP.md` now states Geneson's 3-neuron example correctly (a nested
    stable–stable pair). The L≥h+1 claim is dropped, not repaired, in all
    three.

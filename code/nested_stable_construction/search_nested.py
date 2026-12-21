@@ -14,7 +14,7 @@ exactly zero. Whether a genuine CTLN can exhibit a nested STABLE-STABLE pair
 at all appears to be open.
 
 Construction idea: start from Geneson's verified 6-node non-clique stable
-CTLN (see ../n5_search and ../WRITEUP.md). Add ONE new node, node 7, as a
+CTLN (see ../n5_search and ../../WRITEUP.md). Add ONE new node, node 7, as a
 pure SINK (no outgoing edges to anyone) with a CHOSEN pattern of incoming
 edges from nodes 1-6 (using the SAME global eps, delta as everyone else --
 CTLN weights are not customizable per edge).

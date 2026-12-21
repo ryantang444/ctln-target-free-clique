@@ -16,13 +16,23 @@ exactly the size at which it first fails.
 pointing at everything current, and the folder contains several superseded
 generations of the same work, so read it before opening anything else.
 
+The repository has three top-level folders:
+
+| folder | what is in it |
+|---|---|
+| [`writeups/`](writeups/) | the papers — both generations |
+| [`code/`](code/) | every computation, one folder per stage of the work |
+| [`lean/`](lean/) | the Lean 4 + Mathlib verification of the identities and sign lemmas |
+
 | what | where |
 |---|---|
-| the proof, in full | [`n5_h5/RESULTS.md`](n5_h5/RESULTS.md) |
-| the paper (30 pp.) | [`paper2/writeup2.pdf`](paper2/writeup2.pdf) |
-| the audited elimination table | [`n5_h5/FUNNEL.txt`](n5_h5/FUNNEL.txt) |
-| a stable non-minimal CTLN fixed point | [`WRITEUP.md`](WRITEUP.md), `verify.py` |
-| superseded, banners explain why | `paper/`, `n5_proof/`, `n5_proof_exact/`, `n5_search/` |
+| the paper (30 pp.) | [`writeups/paper2/writeup2.pdf`](writeups/paper2/writeup2.pdf) |
+| the proof, in full | [`code/n5_h5/RESULTS.md`](code/n5_h5/RESULTS.md) |
+| the audited elimination table | [`code/n5_h5/FUNNEL.txt`](code/n5_h5/FUNNEL.txt) |
+| three attempts at removing the enumeration | [`code/n5_h5/DEENUM.md`](code/n5_h5/DEENUM.md) |
+| machine-checked lemmas (no `sorry`) | [`lean/README.md`](lean/README.md) |
+| a stable non-minimal CTLN fixed point | [`WRITEUP.md`](WRITEUP.md), `code/verify.py` |
+| superseded, banners explain why | `writeups/paper/`, `code/n5_proof/`, `code/n5_proof_exact/`, `code/n5_search/` |
 
 ## What the result actually is
 
@@ -45,7 +55,7 @@ nonedge matrix summing to zero gives an exact, parameter-free eigenvalue).
 Needs Python with `numpy`, `sympy`, `mpmath`. No solver, no SDP, no network.
 
 ```sh
-cd n5_h5
+cd code/n5_h5
 PYTHONPATH=. python3 census.py          # the 9,607-class census
 PYTHONPATH=. python3 cad_exact.py --selftest
 PYTHONPATH=. python3 cad_exact.py       # the exact quadrant decision procedure
@@ -87,6 +97,6 @@ weaker reading; the theorem is the stronger one. That source also states the
 consequence we use: counterexamples can occur only in subgraphs of size ≥ 5.)
 Its **proof** has not been independently checked — that is the top open item.
 
-`paper2/writeup2.tex` §10.6 states precisely which claims are closed-form
+`writeups/paper2/writeup2.tex` §10.6 states precisely which claims are closed-form
 theorems, which are per-class exact computations, and which are
 machine-generated certificates.

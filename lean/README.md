@@ -1,10 +1,10 @@
-# `formal/` — Lean 4 verification of the DEENUM lemmas
+# `lean/` — Lean 4 verification of the DEENUM lemmas
 
 Machine-checked counterparts of the reasoning steps in
-[`../n5_h5/DEENUM.md`](../n5_h5/DEENUM.md). Lean 4 (v4.37.0) + Mathlib.
+[`../code/n5_h5/DEENUM.md`](../code/n5_h5/DEENUM.md). Lean 4 (v4.37.0) + Mathlib.
 
 ```sh
-cd formal
+cd lean
 lake exe cache get     # prebuilt Mathlib oleans (~6 GB)
 lake build             # 0 errors; prints the axiom audit
 ```
@@ -41,7 +41,7 @@ Python pipeline uses — not just internally consistent ones.
 **The closed forms for `e_k` as functions of the graph** — e.g.
 `e4 = C(n,4) − C(n−2,2)Pβ² + …`. Those are identities between a 5×5 symbolic
 determinant and a motif expansion, and they remain checked only by
-`../n5_h5/closed_forms.py` against true principal minors for generic `N` at
+`../code/n5_h5/closed_forms.py` against true principal minors for generic `N` at
 `n = 4,5,6,7`. Formalising them means building the motif expansion of
 `Matrix.det (1 + β·N)` in Lean, which is a much larger project.
 
