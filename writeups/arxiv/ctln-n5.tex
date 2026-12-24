@@ -1,0 +1,2179 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\RE}{\operatorname{Re}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\FP}{\mathrm{FP}}
+
+\title{Three Obstructions to Stable Non-Clique Fixed Points \\
+in Combinatorial Threshold-Linear Networks, \\
+and the Target-Free Clique Conjecture at $n=5$}
+\author{Ryan Tang \\ {\normalsize New York University}}
+\date{\today\\[0.9em]
+{\normalsize Code, data and the Lean verification:\\
+\url{https://github.com/ryantang444/ctln-target-free-clique}}}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Combinatorial threshold-linear networks (CTLNs) are graph-parameterized
+recurrent neural network models widely used in mathematical neuroscience to
+relate network connectivity to attractor dynamics. A central open conjecture
+in this theory --- the \emph{target-free clique conjecture} --- asserts that
+the stable fixed points of a CTLN are determined by a simple,
+parameter-independent combinatorial feature of its graph. The conjecture was
+known to hold for networks of size at most four and was recently shown, by an
+explicit six-neuron construction, to fail at size six, leaving size five as
+the one remaining open case.
+
+Our main contribution is structural rather than case-specific. We isolate
+three obstructions to a stable non-clique full-support fixed point, each
+stated for \emph{arbitrary} network size and each independent of the
+continuous parameters:
+(i) a \emph{feasibility} obstruction --- a zero row of the nonedge matrix
+forces its index to be a universal hub, so most graphs fail to admit the
+fixed point at all, before stability is ever considered;
+(ii) a \emph{density} obstruction --- if a graph is missing at least
+$\binom{n}{2}$ of its $n(n-1)$ possible directed edges then the second
+elementary symmetric function of the Jacobian spectrum is negative
+throughout the legal parameter region, so no stable full-support fixed point
+exists; a companion identity for the third symmetric function halves that
+threshold to $\tfrac12\binom n2$ for graphs whose nonedge pattern contains no
+directed triangle, and the six-neuron counterexample turns out to violate
+exactly that side condition; and
+(iii) a \emph{spectral} obstruction --- any left eigenvector of the nonedge
+matrix whose entries sum to zero contributes an \emph{exact}, parameter-free
+eigenvalue $1+\beta\mu$ to the on-neuron matrix, so $\RE\mu\le-\tfrac12$ is
+fatal at every legal parameter value. This last statement contains, as the
+special case of a pure cycle, the eigenvector argument previously used only
+asymptotically and only for a single embedded $3$-cycle.
+
+Applied at $n=5$, the first two obstructions require no computation beyond
+inspecting the nonedge matrix and already dispose of $78\%$ of all
+$1{,}048{,}575$ candidate graphs; the role of all three is less to reduce the
+number of graphs than to collapse the two-dimensional parameter continuum, so
+that each remaining graph can be settled \emph{exactly} rather than by
+sampling. The residue is $154$ explicit matrices, closed by explicit
+polynomial certificates --- including two degenerate classes for which no
+coefficient-sign or sum-of-squares certificate can exist, settled instead by
+an exact sign-invariant decomposition of the parameter quadrant whose whole
+witness is three Sturm root counts at three small rationals. The conjecture
+therefore \textbf{holds at $n=5$}, so $n=6$ is exactly where it first fails. We also show the resulting bound is tight: the
+supremum of the stability margin over the legal region is exactly $0$,
+approached but never attained, which is why no perturbative argument can
+succeed and every step must be exact. Alongside this we exhibit the first
+known stable but \emph{non-minimal} fixed point in a genuine CTLN, and report
+a negative result --- an attempted nested-stable-pair construction --- whose
+failure the density and spectral obstructions quantitatively explain. We are
+explicit throughout about which claims are closed-form theorems, which rest
+on exact but machine-generated certificates, and which external results we
+take on faith.
+\end{abstract}
+
+\tableofcontents
+
+\section{Introduction}
+
+A long-standing question in theoretical neuroscience is how the
+connectivity of a recurrent neural circuit determines its repertoire of
+stable activity patterns. Attractor network models --- beginning with the
+Hopfield model \cite{hopfield1982} and continuing through decades of work
+on threshold-linear and rate-based models --- have offered one of the most
+mathematically tractable routes into this question. In an attractor
+network, a stored ``memory'' or ``pattern'' corresponds to a stable fixed
+point of the network's dynamics, and the process of recalling a memory from
+a partial or noisy cue corresponds to the trajectory of the dynamics
+converging to that fixed point from a nearby initial condition. The central
+mathematical question is then: given a connectivity matrix $W$, what can be
+said about the set of stable fixed points of the resulting dynamical
+system, and how is that set shaped by the combinatorial structure of the
+underlying connectivity?
+
+\emph{Threshold-linear networks} (TLNs) are a particularly appealing family
+of models for this question. They are piecewise-linear --- hence far more
+tractable than fully nonlinear rate models --- while still exhibiting the
+full qualitative richness of nonlinear dynamics: multistability, limit
+cycles, and even chaos \cite{morrison2024diversity}. Within this family,
+Carina Curto, Katherine Morrison, and collaborators introduced
+\emph{combinatorial threshold-linear networks} (CTLNs)
+\cite{curto2019fixedpoints,curto2023graphrules}, a restricted but especially
+tractable sub-family in which the entire connectivity matrix is determined
+by nothing more than a simple directed graph $G$ and two scalar parameters.
+The appeal of this restriction is that it isolates the question of
+\emph{how connectivity alone} (independent of fine-tuned synaptic weights)
+shapes the attractor landscape of a recurrent circuit --- exactly the kind
+of question a biological circuit, whose precise synaptic weights are
+rarely known but whose connectivity pattern increasingly is, poses in
+practice.
+
+The theory of CTLNs has produced a sequence of ``graph rules'': theorems
+that read off qualitative dynamical features of the network directly from
+the combinatorics of $G$, without reference to the specific (continuous)
+parameters chosen. The most central such rule is a conjecture --- the
+\emph{target-free clique conjecture} --- asserting that the supports of
+stable fixed points of a CTLN are \emph{exactly} the target-free cliques of
+its graph, a purely combinatorial notion we define precisely in
+Section~\ref{sec:ctln}. This conjecture has been confirmed in a number of
+special cases (symmetric graphs, oriented graphs, graphs of size at most
+four, graphs with sufficiently strong inhibition) but was shown, in 2026,
+to be false in general by an explicit six-neuron counterexample
+\cite{geneson2026six}. This leaves a natural, sharply-posed question: what
+happens at $n=5$, the one network size not covered by either the existing
+proof (which covers $n\le 4$) or the counterexample (which lives at $n=6$)?
+
+This note addresses that question, but the route we take turns out to be
+more informative than the answer. Rather than attacking $n=5$ directly, we
+isolate three obstructions to a stable non-clique fixed point that hold at
+\emph{every} network size, and then observe that at $n=5$ they happen to
+leave no room at all. Our contributions are:
+
+\begin{enumerate}
+\item \textbf{Three parameter-free, size-independent obstructions}
+(Section~\ref{sec:obstructions}). The first (Lemma~\ref{lem:zerorow}) is a
+\emph{feasibility} obstruction: a zero row of the nonedge matrix forces its
+index to be bidirectionally connected to everything. The second
+(Theorem~\ref{thm:density}) is a \emph{density} obstruction: a graph missing
+at least $\binom n2$ of its $n(n-1)$ directed edges can never support a
+stable full-support fixed point --- and
+Theorem~\ref{thm:density3} halves that threshold, at every size, for graphs
+whose nonedge pattern has no directed triangle and no excess of nonedge
+$2$-paths over mutual nonedges. The third
+(Lemma~\ref{lem:exacteig}) is a \emph{spectral} obstruction: every left
+eigenvector of the nonedge matrix summing to zero yields an exact,
+$t$-independent eigenvalue of the on-neuron matrix. We believe the first is
+the most useful of the three in practice, because it shows that for CTLNs the
+binding constraint on stable non-clique supports is the \emph{existence} of
+the fixed point rather than its stability --- at $n=5$ it alone eliminates
+$93\%$ of all candidate graphs.
+\item \textbf{A proof that the target-free clique conjecture holds at
+$n=5$} (Section~\ref{sec:n5proof}), so that $n=6$ is exactly the threshold at
+which it first fails. The proof is exhaustive over all $1{,}048{,}575$
+candidate graphs ($9{,}607$ isomorphism classes) and computer-assisted
+throughout, but every step is exact: no claim rests on sampling the
+parameters. Section~\ref{sec:anatomy} states precisely which parts are
+ordinary proofs, which are per-class exact computations, and which are
+machine-generated certificates.
+\item \textbf{A tightness result} (Section~\ref{sec:tight}): the supremum of
+the achievable stability margin over the legal parameter region is exactly
+$0$, approached as $\beta\to2^+$ and never attained. There is therefore no
+uniform gap to exploit, which explains why the $n=5$ case resisted
+perturbative treatment and why each step above has to be exact.
+\item \textbf{The first known example, in a genuine (graph-parameterized)
+CTLN, of a stable fixed point that is not minimal}
+(Section~\ref{sec:nonminimal}) --- i.e.\ whose active set properly contains
+the active set of another (possibly unstable) fixed point. This resolves, in
+the affirmative, a question left open in the literature on the companion
+``minimality conjecture,'' by reusing an existing published graph for a
+purpose its original author did not check.
+\item \textbf{A negative result and its explanation}
+(Section~\ref{sec:failedconstruction}): an attempt to extend the above into a
+network with two \emph{nested stable} fixed points fails, and the density and
+spectral obstructions give a precise, quantitative explanation of why.
+\end{enumerate}
+
+The rest of this note is organized to be read front-to-back without
+outside reference. Sections~\ref{sec:tln}--\ref{sec:minimality} are
+expository: they develop threshold-linear networks and CTLNs from
+scratch, and survey the relevant literature in enough detail that the
+later proofs are self-contained. Readers already fluent in this literature
+may skip to Section~\ref{sec:nonminimal} for the new results.
+
+\section{Threshold-Linear Networks}
+\label{sec:tln}
+
+\subsection{Rate dynamics and the threshold nonlinearity}
+
+A threshold-linear network (TLN) on $n$ nodes is a continuous-time
+dynamical system
+\begin{equation}
+\label{eq:tln}
+\frac{dx_i}{dt} = -x_i + \left[\sum_{j=1}^n W_{ij} x_j + b_i\right]_+,
+\qquad i = 1,\ldots,n,
+\end{equation}
+where $x_i(t) \ge 0$ represents the activity level (firing rate) of node
+$i$, $W \in \mathbb{R}^{n\times n}$ is a connectivity matrix with $W_{ii}=0$
+for all $i$ (no self-coupling), $b \in \mathbb{R}^n$ is an external drive,
+and $[\,\cdot\,]_+ = \max\{\cdot,0\}$ is the threshold (rectified-linear)
+nonlinearity. The $-x_i$ term is a linear decay back toward rest; the
+bracketed term is the net input the node receives from the rest of the
+network plus any external drive, passed through a nonlinearity that clips
+negative input to zero.
+
+This model sits between two extremes that are each individually easier to
+analyze but each miss something important. A purely linear network
+($[\cdot]_+$ replaced by the identity) has either a unique fixed point or
+none, and can never exhibit multistability. A fully nonlinear
+(e.g.\ sigmoidal) rate model can exhibit arbitrarily rich dynamics but is
+correspondingly hard to analyze in closed form. The piecewise-linear
+threshold nonlinearity is the minimal nonlinearity that restores
+multistability while keeping the dynamics \emph{linear on each orthant} of
+state space determined by which neurons are active --- which is precisely
+what makes TLNs tractable: the fixed-point and stability analysis in each
+region reduces to linear algebra.
+
+\subsection{Fixed points and their supports}
+
+A fixed point of \eqref{eq:tln} is a point $x^* \in \mathbb{R}^n_{\ge 0}$ at
+which the right-hand side of \eqref{eq:tln} vanishes for every $i$. The
+\emph{support} of a fixed point is the set of active nodes,
+\[
+\supp(x^*) \;:=\; \{\, i : x^*_i > 0 \,\}.
+\]
+A TLN is called \emph{nondegenerate} if, roughly, every relevant linear
+system that arises in the fixed-point equations is invertible (the precise
+condition, due to \cite{curto2019fixedpoints}, guarantees in particular
+that there is at most one fixed point per support). Under nondegeneracy one
+can therefore label the fixed points of a network by their supports, and
+write
+\[
+\FP(W,b) \;:=\; \{\, \sigma \subseteq [n] : \sigma = \supp(x^*) \text{ for
+some fixed point } x^* \text{ of } (W,b)\,\}, \qquad [n] := \{1,\ldots,n\}.
+\]
+Given a candidate support $\sigma$, the corresponding fixed point (if it
+exists) is recovered explicitly: writing $W_\sigma$ for the principal
+submatrix of $W$ restricted to the rows and columns in $\sigma$, and
+$x^*_\sigma, b_\sigma$ for the restrictions of $x^*, b$ to the indices in
+$\sigma$, one must have
+\begin{equation}
+\label{eq:onneuron}
+(I - W_\sigma)\, x^*_\sigma = b_\sigma, \qquad x^*_\sigma > 0
+\tag{on-neuron equations}
+\end{equation}
+together with, for every inactive node $j \notin \sigma$,
+\begin{equation}
+\label{eq:offneuron}
+b_j + \sum_{k \in \sigma} W_{jk}\, x^*_k \;\le\; 0.
+\tag{off-neuron inequalities}
+\end{equation}
+In words: the active neurons must be able to sustain strictly positive
+activity among themselves (the on-neuron equations), and the net input
+received by every inactive neuron, given that activity, must not be enough
+to turn it on (the off-neuron inequalities). This is the basic
+computational object underlying everything that follows: checking whether
+a given subset $\sigma$ supports a fixed point of a given TLN is a finite,
+purely algebraic calculation --- solve a linear system, then check a finite
+list of positivity and sign conditions.
+
+\subsection{Stability}
+
+A fixed point $x^*$ is \emph{stable} if nearby trajectories converge to it;
+equivalently, writing $\sigma = \supp(x^*)$, if every eigenvalue of the
+Jacobian $J_\sigma := -I + W_\sigma$ has strictly negative real part
+\cite{curto2019fixedpoints,hahnloser2003permitted}. This is the standard
+linear-stability criterion, and it is exact (not merely a local
+linearization heuristic) because the dynamics are genuinely linear on the
+orthant where exactly the neurons in $\sigma$ are active.
+
+\subsection{The symmetric case: permitted sets}
+
+Before considering combinatorially structured networks, it is worth
+recalling the earliest tractable special case, which motivated much of the
+later combinatorial theory. When $W$ is symmetric, Hahnloser, Seung, and
+Slotine \cite{hahnloser2003permitted} showed that the stable fixed-point
+supports of \eqref{eq:tln} coincide with the \emph{permitted sets} of $W$:
+roughly, the subsets of neurons that can be simultaneously active without
+any one of them being inhibited into silence by the rest. This gives a
+clean characterization in the symmetric case via tools from spectral graph
+theory (in particular Cauchy's interlacing theorem for symmetric matrices).
+The entire combinatorial program described below can be seen as an attempt
+to recover an analogous clean characterization for a \emph{non}-symmetric
+but still highly structured class of networks --- since cortical
+connectivity is not symmetric, and the extra freedom of asymmetric,
+directed connectivity is exactly what allows TLNs to produce sequences,
+limit cycles, and other non-trivial temporal dynamics that a symmetric
+network cannot.
+
+\section{Combinatorial Threshold-Linear Networks}
+\label{sec:ctln}
+
+\subsection{Definition}
+
+A combinatorial threshold-linear network (CTLN) is a special case of
+\eqref{eq:tln} in which the connectivity matrix $W$ is fully determined by
+a simple directed graph $G$ on $n$ nodes (no self-loops, at most one edge
+in each direction between any pair of nodes) together with two scalar
+parameters $\varepsilon, \delta > 0$, and the external drive is uniform,
+$b_i = \theta$ for all $i$, with $\theta > 0$. Specifically,
+\begin{equation}
+\label{eq:ctlnW}
+W_{ij} \;=\; W(G,\varepsilon,\delta)_{ij} \;=\;
+\begin{cases}
+0 & i = j, \\
+-1+\varepsilon & j \to i \text{ in } G, \\
+-1-\delta & j \not\to i \text{ in } G,
+\end{cases}
+\end{equation}
+where $j \to i$ denotes the presence of a directed edge from $j$ to $i$ in
+$G$. Every connection in a CTLN is thus inhibitory (all off-diagonal
+entries of $W$ are negative): an edge of $G$ corresponds to \emph{weak}
+inhibition ($-1+\varepsilon$), and the absence of an edge corresponds to
+\emph{strong} inhibition ($-1-\delta$). The parameters are required to lie
+in the \emph{legal range}
+\begin{equation}
+\label{eq:legal}
+\theta > 0, \qquad \delta > 0, \qquad 0 < \varepsilon < \frac{\delta}{1+\delta}
+\end{equation}
+(equivalently $0 < \varepsilon < 1$ and $\delta > \varepsilon/(1-\varepsilon)$),
+which guarantees in particular that $W_{ij} \le 0$ for all $i \ne j$ (the
+network is \emph{competitive}) and that a unidirectional edge is always
+individually destabilizing, a technical condition used throughout the
+theory \cite{curto2019fixedpoints}.
+
+The appeal of this restriction is immediate: the entire continuum of
+possible weight matrices collapses to a single discrete object (the graph
+$G$) plus two free real parameters that play a comparatively minor,
+quantitative role. The research program surveyed below asks exactly how
+much of the fixed-point structure of a CTLN can be read off from $G$ alone,
+independent of the specific values of $\varepsilon,\delta,\theta$.
+
+\subsection{Graph-theoretic vocabulary}
+
+A subgraph $G|_\sigma$ (the induced subgraph on $\sigma \subseteq [n]$) is a
+\emph{clique} if every pair of distinct nodes in $\sigma$ has a
+bidirectional edge between them. A node $k \notin \sigma$ is a
+\emph{target} of $\sigma$ if $i \to k$ for every $i \in \sigma$ (i.e.\ $k$
+receives an edge from every member of $\sigma$). A clique $\sigma$ is
+\emph{target-free} if it has no target. A graph is \emph{symmetric} if
+every pair of nodes has either a bidirectional edge or no edge; it is
+\emph{oriented} if it has no bidirectional edges at all. A node with no
+outgoing edges is a \emph{sink}.
+
+\begin{example}
+\label{ex:basic}
+Figure~\ref{fig:motif} shows a 3-cycle graph $1\to2\to3\to1$ (an oriented
+graph) alongside a graph on the same three nodes with one bidirectional
+edge added. In the 3-cycle, the only cliques are the three singletons, none
+of which is a sink, so there are no target-free cliques at all; indeed the
+3-cycle CTLN has no stable fixed point, only a limit cycle in which
+activity visits the three neurons in sequence. In the second graph,
+$\{1,2\}$ is a clique, and node $3$ is not a target of $\{1,2\}$ (since $3$
+does not receive an edge from both $1$ and $2$ simultaneously, depending on
+orientation), so $\{1,2\}$ is target-free and supports a stable fixed
+point.
+\end{example}
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}[
+  node distance=2.2cm,
+  neuron/.style={circle,draw,thick,minimum size=7mm,inner sep=0pt},
+  >={Stealth[length=2.5mm]}
+]
+\node[neuron] (A1) at (0,0) {$1$};
+\node[neuron] (A2) at (1.8,0) {$2$};
+\node[neuron] (A3) at (0.9,1.6) {$3$};
+\draw[->,thick] (A1) -- (A2);
+\draw[->,thick] (A2) -- (A3);
+\draw[->,thick] (A3) -- (A1);
+\node at (0.9,-0.9) {(a) oriented 3-cycle: no stable fixed point};
+
+\node[neuron] (B1) at (5.5,0) {$1$};
+\node[neuron] (B2) at (7.3,0) {$2$};
+\node[neuron] (B3) at (6.4,1.6) {$3$};
+\draw[->,thick,bend left=12] (B1) to (B2);
+\draw[->,thick,bend left=12] (B2) to (B1);
+\draw[->,thick] (B2) -- (B3);
+\draw[->,thick] (B3) -- (B1);
+\node at (6.4,-0.9) {(b) $\{1,2\}$ target-free: stable};
+\end{tikzpicture}
+\caption{Two small CTLN graphs illustrating target-free cliques
+(Example~\ref{ex:basic}).}
+\label{fig:motif}
+\end{figure}
+
+\subsection{The target-free clique conjecture}
+
+With this vocabulary in hand, the central conjecture of the field can be
+stated cleanly.
+
+\begin{conjecture}[Target-free clique conjecture; \cite{curto2019fixedpoints,curto2024stable}]
+\label{conj:main}
+Let $W = W(G,\varepsilon,\delta)$ be a CTLN on $n$ nodes with graph $G$, in
+the legal range, and let $\sigma \subseteq [n]$. Then $\sigma \in
+\FP(W,\theta\mathbf{1})$ is \emph{stable} if and only if $\sigma$ is a
+target-free clique of $G$.
+\end{conjecture}
+
+One direction of this conjecture is already a theorem: every target-free
+clique of $G$ supports a stable fixed point of \emph{any} CTLN with graph
+$G$, for any legal parameter choice \cite{curto2019fixedpoints}. (This is
+not hard to see heuristically: within a clique, every active neuron
+inhibits every other only weakly, so they can mutually sustain positive
+activity; and the absence of a target means every outside neuron receives
+at least one strong inhibitory connection from the clique, keeping it
+suppressed.) The content of the conjecture is the \emph{converse}: that
+\emph{nothing else} --- no non-clique subset, and no clique with a target
+--- can ever be a stable fixed point support, for any legal choice of
+parameters.
+
+This is a striking claim because it says the entire qualitative attractor
+landscape of a CTLN --- an object defined by two continuous parameters and
+a combinatorial graph --- is in fact completely determined by the graph
+alone. If true, a biologist (or a modeler) need never worry about the
+precise strengths of inhibition in a cortical circuit to predict its set of
+stable activity patterns; the connectivity diagram alone would suffice.
+
+\section{Literature Review: Evidence For and Structural Results}
+\label{sec:litreview}
+
+Conjecture~\ref{conj:main} has accumulated substantial supporting evidence
+since its introduction, in the form of theorems covering increasingly broad
+(but still restricted) families of graphs, together with general
+structural obstructions that rule out large classes of candidate
+counterexamples. We survey the main results here, since they are used
+directly in our own argument.
+
+\subsection{The two extreme cases: symmetric and oriented graphs}
+
+The conjecture was originally motivated by its being already known to hold
+in two opposite extremes.
+
+\begin{theorem}[Symmetric graphs; \cite{curto2016pattern}]
+\label{thm:symmetric}
+If $G$ is symmetric, then for any CTLN with graph $G$, the stable
+fixed-point supports are precisely the maximal cliques of $G$.
+\end{theorem}
+
+In a symmetric graph every clique is automatically target-free (a target
+of a clique would, by symmetry, receive and send an edge to every clique
+member, making it a bidirectional neighbor of the whole clique, contradicting
+maximality), so Theorem~\ref{thm:symmetric} is consistent with
+Conjecture~\ref{conj:main}.
+
+\begin{theorem}[Oriented graphs; \cite{curto2019fixedpoints}]
+\label{thm:oriented}
+If $G$ is oriented (no bidirectional edges), then for any CTLN with graph
+$G$, the stable fixed-point supports are precisely the singletons that are
+sinks in $G$.
+\end{theorem}
+
+In an oriented graph the only cliques are singletons, and a singleton is
+target-free exactly when it is a sink, so Theorem~\ref{thm:oriented} is
+again consistent with the conjecture.
+
+\subsection{The $n\le 4$ theorem: a crucial, ambient-graph-independent result}
+
+The single most important structural result for our purposes is the
+following, since it is what makes the $n=5$ question tractable at all.
+
+\begin{theorem}[\cite{curto2024stable}]
+\label{thm:n4}
+If $|\sigma| \le 4$, then $\sigma$ supports a stable fixed point of $W$ if
+and only if $\sigma$ is a target-free clique in $G$ --- \textbf{regardless
+of the size of the ambient graph $G$ that $\sigma$ sits inside}.
+\end{theorem}
+
+The emphasized clause is the crucial one: Theorem~\ref{thm:n4} is not a
+statement about networks that happen to have only four nodes; it is a
+statement about any subset of size at most four, inside a network of
+\emph{any} size. Consequently, as the original authors observe, if a
+counterexample to Conjecture~\ref{conj:main} exists at all, its support
+must have size at least five. This single fact is what collapses the
+$n=5$ case to a single, tractable question, as we show in
+Section~\ref{sec:n5proof}.
+
+\subsection{Structural obstructions}
+
+Two further results rule out broad structural classes of graphs
+independent of parameters.
+
+\begin{theorem}[Sparse graphs; \cite{curto2024stable}]
+\label{thm:sparse}
+If $G|_\sigma$ has maximum in-degree $d^{in}_{\max} < |\sigma|/2$, then
+$\sigma$ cannot support a stable fixed point.
+\end{theorem}
+
+\begin{theorem}[Near-cliques; \cite{curto2024stable}]
+\label{thm:nearclique}
+Let $\sigma$ be a directed clique (a generalization of a clique allowing an
+ordering $1,\ldots,|\sigma|$ such that $i\to j$ whenever $i<j$, with no
+constraint on back-edges) or let $\sigma$ contain a clique of size
+$|\sigma|-1$. Then $\sigma$ cannot support a stable fixed point unless
+$\sigma$ itself is a clique.
+\end{theorem}
+
+Theorem~\ref{thm:nearclique} also explains one of the false alarms recorded
+in the Appendix: an early, naive attempt to extract a counterexample
+candidate from an asymptotic eigenvalue calculation, without first imposing
+permitted-ness, produced a candidate that turned out to be a near-clique,
+which Theorem~\ref{thm:nearclique} rules out immediately and independently of
+any parameter choice. This is the first of several places where
+permitted-ness, not stability, does the real work.
+
+\subsection{A sufficient condition on the parameters}
+
+\begin{theorem}[\cite{curto2024stable}]
+\label{thm:strongdelta}
+Let $G$ be an arbitrary graph on $n$ nodes and $W=W(G,\varepsilon,\delta)$ a
+corresponding CTLN with
+\[
+\delta \;>\; \frac{\varepsilon}{1-\varepsilon}\,(n^2-n-1).
+\]
+Then for any $\sigma \subseteq [n]$, $\sigma$ supports a stable fixed point
+of $W$ if and only if $\sigma$ is a target-free clique in $G$.
+\end{theorem}
+
+This says the conjecture holds for \emph{all} graphs provided the
+inhibition is sufficiently strong relative to the excitatory-like weak
+connections --- i.e.\ sufficiently far from the ``legal boundary.'' The
+bound grows quadratically in $n$ and is explicitly acknowledged by its
+authors to be an artifact of their proof technique rather than a believed
+necessary condition; nonetheless it establishes, as a proof of concept,
+that \emph{some} parameter regime is always safe. The counterexample at
+$n=6$ (Section~\ref{sec:n6}) necessarily lives outside this safe regime,
+and a later, much sharper linear bound (Theorem~\ref{thm:lineargap} below)
+narrows the remaining gap dramatically.
+
+\subsection{Bounds on the number of stable fixed points}
+
+A byproduct of the structural theory is a combinatorial bound on how many
+target-free cliques --- and hence, if the conjecture holds, how many stable
+fixed points --- a graph on $n$ nodes can simultaneously support, obtained
+via a correspondence with maximal cliques of an associated undirected graph
+and a classical extremal result of Moon and Moser \cite{moonmoser1965}:
+
+\begin{theorem}[\cite{curto2024stable}]
+The maximum number of target-free cliques in a directed graph of size $n$
+is
+\[
+\begin{cases}
+3^{n/3} & n \equiv 0 \pmod 3,\\
+4\cdot 3^{\lfloor n/3\rfloor - 1} & n\equiv 1 \pmod 3,\\
+2\cdot 3^{\lfloor n/3 \rfloor} & n \equiv 2 \pmod 3,
+\end{cases}
+\]
+and this bound is attained by an explicit ``clique union'' construction: a
+disjoint union of independent-set components, pairwise joined by complete
+bidirectional connections between components.
+\end{theorem}
+
+\section{Disproof at $n=6$}
+\label{sec:n6}
+
+For seven years following its introduction, Conjecture~\ref{conj:main}
+remained open in general, with the evidence above as partial support. In
+2026, Jesse Geneson gave an explicit six-neuron CTLN whose full
+population is a stable, non-clique fixed point, disproving the conjecture
+\cite{geneson2026six}. We describe this construction in detail, both
+because it is the natural point of comparison for our $n=5$ result
+(Section~\ref{sec:n5proof}) and because we reuse the same explicit graph,
+for an unrelated purpose, in Section~\ref{sec:nonminimal}.
+
+\subsection{A reformulation via a single matrix family}
+
+Geneson's construction, and our own computations, both rest on a convenient
+reformulation of the on-neuron equations and the stability condition that
+isolates the role of the graph from the role of the continuous parameters.
+Write
+\[
+t \;=\; \frac{1-\varepsilon}{\varepsilon}, \qquad
+\beta \;=\; 1+\frac{\delta}{\varepsilon}, \qquad
+q \;=\; \frac{\delta(1-\varepsilon)}{\varepsilon},
+\]
+so that the legal range \eqref{eq:legal} becomes simply $q>1$ (equivalently
+$t(\beta-2)>1$). For a candidate support $\sigma = \{v_1,\ldots,v_m\}
+\subseteq [n]$, define its \emph{nonedge matrix} $N \in \{0,1\}^{m\times m}$
+by
+\[
+N_{ab} = 1 \iff v_b \not\to v_a \quad (a \ne b), \qquad N_{aa}=0.
+\]
+Then, up to the positive scalar $\varepsilon$, the matrix governing the
+on-neuron equations is
+\[
+K \;:=\; \varepsilon^{-1}(I_m - W_\sigma) \;=\; I_m + \beta N + t J_m,
+\]
+where $J_m$ is the all-ones matrix. One says $\sigma$ (equivalently $K$) is
+\emph{permitted} if $K^{-1}\mathbf 1 > 0$ entrywise, which is equivalent to
+$\sigma$ supporting a positive (though not yet necessarily stable or valid
+for the off-neuron inequalities) solution of the on-neuron equations; and
+\emph{stable} (matching the standard CTLN convention up to an overall sign,
+since the Jacobian is $-\varepsilon K$) if every eigenvalue of $K$ has
+\emph{positive} real part. A clean and extremely useful fact, which we use
+repeatedly below, decouples these two conditions:
+
+\begin{lemma}[\cite{geneson2026six}]
+\label{lem:permitted}
+Let $N \in \mathbb{R}^{m\times m}$ be entrywise nonnegative with zero
+diagonal, let $\beta, t \ge 0$, and set $C = I_m + \beta N$, $K = C + tJ_m$.
+Then $K$ is permitted if and only if $C$ is permitted --- \textbf{in
+particular, permitted-ness does not depend on $t$.}
+\end{lemma}
+
+This lemma is the computational backbone of both Geneson's existence proof
+and our own exhaustive search: it lets one screen the (astronomically
+large) parameter space of $t$ out of the permitted-ness check entirely,
+leaving only a two-dimensional $(\beta,N)$ screening step before any
+stability computation is needed.
+
+A second structural fact explains the asymptotic ($t\to\infty$) behavior of
+$K$'s spectrum, and is the mechanism underlying our $n=5$ proof:
+
+\begin{lemma}[\cite{geneson2026six}]
+\label{lem:asymptotic}
+Let $P_m = I_m - \tfrac1m J_m$ be the orthogonal projector onto
+$\mathbf 1_m^\perp$. If the restriction $(P_m C)|_{\mathbf 1_m^\perp}$ is a
+stable matrix (every eigenvalue positive real part), then $C+tJ_m$ is
+stable for all sufficiently large $t$.
+\end{lemma}
+
+The proof (via Rouch\'e's theorem, tracking $m-1$ eigenvalues on compact
+disks while the remaining eigenvalue diverges with $t$) is a self-contained
+piece of complex analysis and is given in full in \cite{geneson2026six}; we
+do not reproduce it here. We note that our own argument in
+Section~\ref{sec:obstructions} does \emph{not} depend on it: our spectral
+obstruction (Lemma~\ref{lem:exacteig}) is exact in $t$ rather than
+asymptotic. We do use Lemma~\ref{lem:asymptotic} once, in
+Section~\ref{sec:tight}, to locate Geneson's six-node graph relative to the
+$-\tfrac12$ barrier.
+
+\subsection{The explicit graph}
+
+With this machinery, Geneson exhibits an explicit six-node graph. Writing
+out its structure concretely (Figure~\ref{fig:sixnode}): the bidirectional
+pairs are
+\[
+1\!\leftrightarrow\!2,\quad 1\!\leftrightarrow\!3,\quad
+2\!\leftrightarrow\!3,\quad 2\!\leftrightarrow\!5,\quad
+3\!\leftrightarrow\!4,
+\]
+and the one-directional edges are
+\[
+1\to5,\ 1\to6,\ 2\to6,\ 3\to6,\ 4\to1,\ 4\to2,\ 5\to3,\ 6\to4,\ 6\to5.
+\]
+Notably, $\{1,2,3\}$ is an honest clique of this graph, but node $6$
+receives an edge from all of $1,2,3$, so $\{1,2,3\}$ is \emph{not}
+target-free --- and in fact this graph has \emph{no} target-free cliques at
+all (every bidirectional pair and the one triangle all have targets, and no
+node is a sink). Under Conjecture~\ref{conj:main}, this graph should
+therefore have no stable fixed point whatsoever.
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}[
+  neuron/.style={circle,draw,thick,minimum size=7mm,inner sep=0pt},
+  >={Stealth[length=2.5mm]}
+]
+\def\R{2.4}
+\foreach \i/\ang in {1/90,2/30,3/-30,4/-90,5/-150,6/150}{
+  \node[neuron] (N\i) at (\ang:\R) {$\i$};
+}
+\draw[<->,thick] (N1) -- (N2);
+\draw[<->,thick] (N1) -- (N3);
+\draw[<->,thick] (N2) -- (N3);
+\draw[<->,thick] (N2) -- (N5);
+\draw[<->,thick] (N3) -- (N4);
+\draw[->,thick,bend left=15] (N1) to (N5);
+\draw[->,thick,bend left=15] (N1) to (N6);
+\draw[->,thick,bend left=15] (N2) to (N6);
+\draw[->,thick,bend right=15] (N3) to (N6);
+\draw[->,thick,bend left=15] (N4) to (N1);
+\draw[->,thick,bend right=15] (N4) to (N2);
+\draw[->,thick,bend right=15] (N5) to (N3);
+\draw[->,thick,bend left=15] (N6) to (N4);
+\draw[->,thick,bend right=15] (N6) to (N5);
+\end{tikzpicture}
+\caption{Geneson's explicit six-neuron counterexample graph. Double-headed
+arrows are bidirectional (weak-inhibition) edges; single-headed arrows are
+one-directional edges. The triangle $\{1,2,3\}$ is a clique but is not
+target-free, since node $6$ receives an edge from all three. There is no
+target-free clique anywhere in this graph.}
+\label{fig:sixnode}
+\end{figure}
+
+\begin{theorem}[\cite{geneson2026six}]
+\label{thm:sixneuron}
+For the graph $G$ of Figure~\ref{fig:sixnode}, there is $\varepsilon_0>0$
+such that for every $0<\varepsilon<\varepsilon_0$ and every $\theta>0$, the
+CTLN with graph $G$ and
+\[
+\delta = \frac{29}{25}\,\varepsilon
+\]
+is legal and nondegenerate, its full support is permitted, and the
+corresponding fixed point is stable. The full support is not a clique, and
+$q = \frac{29}{25}(1-\varepsilon) \to \frac{29}{25}$ as $\varepsilon \downarrow 0$.
+\end{theorem}
+
+The proof identifies an explicit nonedge matrix $N$ (a specific $6\times 6$
+zero-one matrix), sets $\beta = 54/25$, and verifies permitted-ness via
+Lemma~\ref{lem:permitted} and stability via an explicit quartic
+Routh--Hurwitz computation combined with Lemma~\ref{lem:asymptotic} to
+extend the result to all sufficiently large $t$ (equivalently, all
+sufficiently small $\varepsilon$).
+
+\subsection{A sharper sufficient bound, and the remaining gap}
+
+Having disproved the conjecture in general, Geneson also sharpened the
+parameter-based sufficient condition of Theorem~\ref{thm:strongdelta} to a
+much tighter \emph{linear} bound:
+
+\begin{theorem}[\cite{geneson2026six}]
+\label{thm:lineargap}
+Let $m\ge 3$ and let $N\in\{0,1\}^{m\times m}$ be nonzero with zero
+diagonal. If $K=I_m+\beta N+tJ_m$ is permitted and stable, then
+\[
+q \;<\; m-2-\frac{m-3}{2}\varepsilon.
+\]
+Consequently, every CTLN on $n\ge 3$ nodes has the algebraic target-free
+clique classification whenever
+\[
+q \;\ge\; n-2-\frac{n-3}{2}\varepsilon.
+\]
+\end{theorem}
+
+For $n=6$ this bound requires $q\ge 4-1.5\varepsilon$, which is far above
+the actual counterexample's $q\to 29/25\approx 1.16$ --- confirming the
+bound is not tight, and that the counterexample lives deep inside the
+previously-``unresolved'' region. For $n=5$, Theorem~\ref{thm:lineargap}
+requires $q\ge 3-\varepsilon$; since the legal range is simply $q>1$, this
+leaves exactly the open window
+\[
+1 < q < 3
+\]
+unresolved at $n=5$ --- the precise gap our own result closes.
+
+\section{The Minimality Conjecture}
+\label{sec:minimality}
+
+A second, related conjecture concerns not \emph{which} supports can be
+stable fixed points, but a structural property any single stable fixed
+point should have.
+
+\begin{definition}
+A fixed point with support $\sigma$ is \emph{minimal} if no proper subset
+$\tau \subsetneq \sigma$ is itself a fixed-point support (stable or not).
+\end{definition}
+
+\begin{conjecture}[Minimality conjecture; \cite{curto2024stable}]
+Every stable fixed point of any (competitive) threshold-linear network is
+minimal.
+\end{conjecture}
+
+The intuition behind this conjecture is appealing: in a purely competitive
+(all-inhibitory) network, one might expect a kind of parsimony --- if a
+smaller subset of neurons can already sustain itself as an equilibrium,
+activating additional neurons on top of it should only destabilize things
+further, not produce a \emph{more} robust equilibrium.
+
+\subsection{Disproof in general threshold-linear networks}
+
+This intuition turns out to be false, even in very small networks. Geneson
+gave an explicit $3$-neuron counterexample \cite{geneson2025nonminimal}: a
+general (real-weighted, not combinatorially restricted) competitive TLN
+with weight matrix
+\[
+W = \begin{pmatrix} 0 & -6/5 & -4/5 \\ -3/5 & 0 & -3/5 \\ -1/3 & -2/5 & 0
+\end{pmatrix}, \qquad b = (1,1,1),
+\]
+which has \emph{two} stable fixed points: one with full support
+$\{1,2,3\}$, at $x^* = (3/11,\,5/11,\,5/22)$, and one with support
+$\{2\}$ alone, at $x^*_2=1$. Both are verified stable by an explicit
+Routh--Hurwitz computation. Since $\{2\} \subsetneq \{1,2,3\}$ and both are
+fixed-point supports, the larger fixed point is \textbf{not minimal}.
+
+A short, elegant argument (Proposition 4.1 of \cite{geneson2025nonminimal})
+shows $3$ is the minimum network size for which this can happen: no
+non-degenerate competitive TLN on $2$ neurons can have a stable fixed point
+properly containing another fixed-point support. The same paper goes on to
+show that pairs of nested stable fixed points can be constructed at any
+pair of sizes $i<j-1$ (a gap of exactly $1$, i.e.\ removing a single
+neuron, is shown to be impossible in general, by a separate cited result
+\cite{curto2019fixedpoints}: \emph{if $\sigma$ supports a stable fixed
+point, no stable fixed point can be supported on $\sigma\setminus\{k\}$ for
+any single neuron $k\in\sigma$}), and that chains of arbitrarily many
+nested stable fixed points exist, via a Kronecker-product replication
+construction, and persist under small perturbations of the weight matrix
+(so the phenomenon occupies an open set in weight-matrix space, not an
+isolated coincidence).
+
+\subsection{The open question for genuine CTLNs}
+
+Crucially, every one of these constructions uses \emph{general}
+real-valued competitive weights --- in particular, the key replication
+trick used to build long chains (Theorem 5.1 of
+\cite{geneson2025nonminimal}) requires adding neurons with
+\textbf{exactly zero} outgoing weight to the rest of the network, a
+freedom that a genuine CTLN simply does not have: by
+\eqref{eq:ctlnW}, every off-diagonal entry of a CTLN's weight matrix is
+rigidly either $-1+\varepsilon$ or $-1-\delta$, both close to $-1$, and
+\emph{never} zero. Indeed, \cite{geneson2025nonminimal} proves, as a
+partial converse, that minimality is automatic for the one broad class of
+CTLN fixed points fully understood at the time:
+
+\begin{proposition}[\cite{geneson2025nonminimal}]
+\label{prop:cliqueminimal}
+Let $(W,b)$ be a CTLN in the legal range, and suppose $\sigma$ is a clique.
+Then no proper subset $\tau \subsetneq \sigma$ supports a fixed point.
+\end{proposition}
+
+Consequently, \emph{if} Conjecture~\ref{conj:main} were true, every stable
+CTLN fixed point would automatically be minimal, since its support would
+be a target-free clique and Proposition~\ref{prop:cliqueminimal} would
+apply. Since Conjecture~\ref{conj:main} is now known to be false (at
+$n=6$), this automatic argument no longer applies to non-clique stable
+supports --- but whether a genuine, graph-parameterized CTLN can actually
+exhibit a non-minimal stable fixed point is left \emph{effectively} open by
+\cite{geneson2025nonminimal}. We are deliberately careful here: that paper's
+conclusion ends on a declarative contrast between the general-TLN and CTLN
+settings and never poses the CTLN case as a literal question, so it is
+accurate to call the question natural and unaddressed rather than explicitly
+posed. We resolve it next.
+
+\section{A Genuine CTLN with a Stable, Non-Minimal Fixed Point}
+\label{sec:nonminimal}
+
+\subsection{Reusing an existing example for a new purpose}
+
+We do not construct a new graph. We revisit Geneson's own six-neuron
+counterexample graph (Figure~\ref{fig:sixnode}, Theorem~\ref{thm:sixneuron})
+and ask a question neither source paper asks: \emph{is its known stable
+fixed point minimal?} Nothing in \cite{geneson2026six} checks this ---
+minimality was simply not the question being asked there --- and
+\cite{geneson2025nonminimal} explicitly leaves the CTLN case open, since
+the relevant non-clique stable fixed point (the one disproving
+Conjecture~\ref{conj:main}) had not yet been exhibited when it was
+written.
+
+\subsection{Exact verification}
+
+We fix $\varepsilon = 1/100$, $\delta = 29/2500$, $\theta=1$ (inside the
+legal range and matching Theorem~\ref{thm:sixneuron}'s construction), and
+work entirely in exact rational arithmetic, including an exact
+(rational-coefficient) Routh--Hurwitz stability test with no floating-point
+step anywhere.
+
+\begin{theorem}
+\label{thm:ournonminimal}
+At the above parameters, the full support $\{1,\ldots,6\}$ of Geneson's
+graph is a stable fixed point with
+\[
+x^* = \left(
+\tfrac{2159702500}{20884327249},\
+\tfrac{3423437500}{20884327249},\
+\tfrac{3423437500}{20884327249},\
+\tfrac{4606577500}{20884327249},\
+\tfrac{15812500}{564441277},\
+\tfrac{6715952500}{20884327249}
+\right)
+\approx (0.103,\,0.164,\,0.164,\,0.221,\,0.028,\,0.322).
+\]
+Moreover, the proper subsets
+\[
+\tau_1 = \{2,3,5,6\}, \qquad \tau_2 = \{2,3,4,5,6\}
+\]
+are \textbf{also} fixed-point supports of the same network:
+$\tau_1$ has $x^*_{\tau_1} = (2500/9979)\cdot(1,1,1,1)$, with strictly
+negative off-neuron margins $-29/9979$ for both nodes $1$ and $4$; and
+$\tau_2$ has $x^*_{\tau_2} = (2213125,\,2213125,\,1369375,\,1369375,\,3191875)/10344382$,
+with strictly negative off-neuron margin $-29789/41377528$ for node $1$.
+(Both $\tau_1,\tau_2$ are unstable, but this is irrelevant to minimality,
+which requires only existence, not stability, of a smaller fixed point.)
+Consequently the full-support stable fixed point is \textbf{not minimal}.
+\end{theorem}
+
+We verified this exhaustively: all $62$ proper nonempty subsets of
+$\{1,\ldots,6\}$ were checked against the on-neuron equations and
+off-neuron inequalities, in exact rational arithmetic, and $\tau_1,\tau_2$
+above are the \emph{only} two that qualify as fixed points. We further
+verified the phenomenon is not an isolated numerical coincidence: the same
+two witness subsets $\tau_1,\tau_2$ recur identically for every
+$\varepsilon \in \{1/20,\ 1/50,\ 1/500,\ 1/1000,\ 1/20000\}$ (at
+$\delta = \tfrac{29}{25}\varepsilon$), with full-support stability holding
+throughout the smaller end of that range (consistent with
+Theorem~\ref{thm:sixneuron}'s ``for all sufficiently small
+$\varepsilon$''). We also checked nondegeneracy directly: all $63$
+nonempty-subset principal minors and their uniform-input
+column-replacement determinants are nonzero at these parameters.
+
+\subsection{Intuition}
+
+In a purely competitive (all-inhibitory) network, there is no a priori
+reason two different ``self-sufficiency'' questions --- can a subset
+$\tau$ sustain itself in isolation, and can a larger set $\sigma \supset
+\tau$ sustain itself together --- should have correlated answers. Here,
+when only $\tau_1 = \{2,3,5,6\}$ is active, those four neurons run at a
+uniformly elevated activity level ($2500/9979 \approx 0.2505$) and
+collectively generate just enough inhibition to suppress neurons $1$ and
+$4$ (by a small but strictly negative margin, $-29/9979\approx -0.0029$ in
+units of $\theta$). But once neurons $1$ and $4$ are allowed to
+participate, the whole system renegotiates its balance: the activity of
+$2,3,5,6$ redistributes and drops (to between $0.10$ and $0.32$ rather
+than a uniform $0.25$), and in this new six-way balance, neurons $1$ and
+$4$ in turn receive just enough net positive drive to remain active too.
+Nothing forces these two balances to agree; this particular graph,
+engineered by Geneson for an entirely different purpose, happens to sit
+exactly on both.
+
+\section{A Failed Construction: Towards Nested \emph{Stable} Pairs}
+\label{sec:failedconstruction}
+
+\subsection{Motivation}
+
+Theorem~\ref{thm:ournonminimal} exhibits a stable fixed point properly
+containing an \emph{unstable} one. A strictly stronger and more striking
+phenomenon --- demonstrated for general TLNs in
+\cite{geneson2025nonminimal} but, as far as we are aware, never exhibited
+for a genuine CTLN --- would be two \textbf{nested stable} fixed points:
+$\tau \subsetneq \sigma$, both stable. Since the gap-$1$ case is
+categorically impossible (Section~\ref{sec:minimality}), the minimum
+nontrivial case has $|\sigma|-|\tau| \ge 2$.
+
+\subsection{A natural, minimal attempt}
+
+Any singleton sink is automatically a target-free clique, hence (by
+Theorem~\ref{thm:sixneuron}'s underlying lemma) automatically a stable
+fixed point of \emph{any} legal CTLN containing it, for \emph{any}
+parameters. This makes a sink the cheapest possible candidate for the
+smaller member $\tau$ of a nested stable pair: we attempted to attach a
+seventh node, as a pure sink (no outgoing edges to the original six
+nodes), with a freely chosen pattern of incoming edges from them, onto
+Geneson's six-node graph (Section~\ref{sec:nonminimal}), in the hope that
+the resulting seven-node full support would \emph{also} be stable ---
+which, combined with the new node's own singleton stability, would give
+exactly the desired nested stable pair.
+
+We searched exhaustively over all $2^6=64$ possible incoming-edge patterns
+for the new node, crossed with a wide grid of legal
+$(\varepsilon,\delta)$ pairs (including, separately, a full
+two-dimensional scan of the $(\varepsilon,\delta)$-plane to find the
+\emph{most} stable parameter point available to the original six-node
+graph alone, before attaching anything). \textbf{Every single combination
+failed.}
+
+\subsection{Why it fails}
+
+The failure has a precise, quantitative explanation, and it is exactly the
+mechanism developed in Section~\ref{sec:tight} below. The best
+achievable stability margin (largest real part among the Jacobian's
+eigenvalues, which must be driven below zero) for Geneson's six-node graph,
+optimized over the \emph{entire} legal parameter plane, is only
+$\approx -0.00228$ --- and at the specific parameters used in
+Theorem~\ref{thm:sixneuron}, it is even smaller, $\approx -1.4\times
+10^{-5}$. This is an extraordinarily thin margin. Meanwhile, every CTLN
+edge weight is rigidly close to $-1$ in magnitude (either $-1+\varepsilon$
+or $-1-\delta$, both $\approx -1$ for small $\varepsilon,\delta$) --- an
+$O(1)$ perturbation, not a small one. Attaching \emph{any} seventh node,
+however weakly connected, necessarily introduces $O(1)$-magnitude coupling
+terms into the Jacobian, which overwhelm a margin that is many orders of
+magnitude smaller. The construction does not merely fail to find a good
+parameter choice; it fails because the specific six-node example being
+extended has essentially no stability margin to spare.
+
+This failure is not incidental to our broader story: Section~\ref{sec:n5proof}
+identifies \emph{exactly} how thin Geneson's six-node graph's margin is,
+in a precise algebraic sense, and why five-node graphs can never achieve
+even that much.
+\section{Three Obstructions to Stable Non-Clique Fixed Points}
+\label{sec:obstructions}
+
+This section is the technical core of the note. Everything in it is stated
+for an \emph{arbitrary} support size $m$ (equivalently, an arbitrary ambient
+network size), and everything is independent of the continuous parameters:
+each obstruction rules out stability at \emph{every} legal $(\beta,t)$
+simultaneously. Section~\ref{sec:n5proof} then specializes to $m=n=5$, where
+the three obstructions turn out to leave essentially nothing behind.
+
+Throughout we use the reformulation of Section~\ref{sec:n6}: for a candidate
+support of size $m$ with nonedge matrix $N\in\{0,1\}^{m\times m}$
+($N_{ab}=1$ iff $v_b\not\to v_a$, zero diagonal), we study
+\[
+K \;=\; I_m + \beta N + t J_m,
+\]
+and ask whether $K$ can be simultaneously \emph{permitted}
+($K^{-1}\mathbf 1>0$ entrywise) and \emph{stable} (every eigenvalue with
+positive real part) at some point of the legal region
+\begin{equation}
+\label{eq:legalregion}
+\mathcal L \;=\; \{(\beta,t) \;:\; \beta>2,\ t>0,\ t(\beta-2)>1\}.
+\end{equation}
+It is convenient to name two statistics of $N$:
+\[
+L \;=\; \sum_{a\ne b} N_{ab}
+\quad\text{(the number of nonedges)},
+\qquad
+P \;=\; \#\{\,\{a,b\} \;:\; N_{ab}=N_{ba}=1\,\}
+\]
+($P$ counts \emph{mutual} nonedges, i.e.\ pairs joined in neither
+direction). We also call an index $i$ \emph{isolated in $N$} if row $i$ and
+column $i$ of $N$ both vanish; equivalently, vertex $v_i$ is bidirectionally
+connected to every other vertex of the support. We stress that an index
+isolated in $N$ is a \emph{universal hub} of the graph, not a disconnected
+vertex --- the terminology is about $N$, not about $G$.
+
+\subsection{The legal region is a positive quadrant}
+
+The following triviality is what makes the rest of the section possible, and
+we isolate it because it is the device that converts ``prove a polynomial
+inequality on an awkward semialgebraic set'' into ``check the signs of some
+integer coefficients.''
+
+\begin{lemma}
+\label{lem:quadrant}
+The map $(s,v)\mapsto(\beta,t) = \bigl(2+s,\ (1+v)/s\bigr)$ is a bijection
+from the open quadrant $\{s>0,\,v>0\}$ onto the legal region
+$\mathcal L$ of \eqref{eq:legalregion}.
+\end{lemma}
+\begin{proof}
+If $s,v>0$ then $\beta=2+s>2$, $t=(1+v)/s>0$, and $t(\beta-2)=1+v>1$, so
+$(\beta,t)\in\mathcal L$. Conversely, given $(\beta,t)\in\mathcal L$, set
+$s=\beta-2>0$ and $v=t(\beta-2)-1>0$; these are inverse to each other.
+\end{proof}
+
+Consequently, if $Q(\beta,t)$ is any rational function whose denominator is a
+positive power of $s=\beta-2$ on $\mathcal L$, then the sign of $Q$ on
+$\mathcal L$ is the sign of the integer polynomial
+$s^{\deg}Q\big|_{\beta=2+s,\,t=(1+v)/s}$ on the positive quadrant. In
+particular:
+
+\begin{quote}
+\emph{If every coefficient of that polynomial is $\le 0$ and at least one is
+$<0$, then $Q<0$ everywhere on $\mathcal L$.}
+\end{quote}
+
+This is the certificate format we use throughout: finite, exact, and
+checkable by hand or by any computer algebra system independently of ours.
+
+\subsection{Obstruction I (feasibility): a zero row forces a universal hub}
+
+Recall (Lemma~\ref{lem:permitted}) that permitted-ness does not depend on
+$t$: with $M = I_m+\beta N$, we have
+$K^{-1}\mathbf 1 = (M^{-1}\mathbf 1)\big/\bigl(1+t\,\mathbf 1^{\!\top}
+M^{-1}\mathbf 1\bigr)$, so $K$ is permitted iff $y := M^{-1}\mathbf 1>0$.
+Writing $R_i = \{j : N_{ij}=1\}$ for the set of indices that fail to send an
+edge to $i$, the equation $My=\mathbf 1$ reads
+\begin{equation}
+\label{eq:ystar}
+y_i \;=\; 1 \;-\; \beta\sum_{j\in R_i} y_j
+\qquad\text{for every } i.
+\end{equation}
+Equation~\eqref{eq:ystar} is worth reading dynamically: because $\beta>2$,
+every missing incoming edge imposes a \emph{strong} penalty on $y_i$, and the
+penalty is proportional to the activity of the very neurons that fail to
+support $i$. That tension is what the next lemma exploits.
+
+\begin{lemma}
+\label{lem:zerorow}
+Let $\beta>1$ and suppose $K=I_m+\beta N+tJ_m$ is permitted. If row $i$ of
+$N$ is zero, then column $i$ of $N$ is zero as well. Equivalently: a zero row
+of $N$ forces its index to be isolated in $N$, i.e.\ a universal hub.
+\end{lemma}
+\begin{proof}
+Let $y=M^{-1}\mathbf 1>0$ as above. If $R_i=\varnothing$ then
+\eqref{eq:ystar} gives $y_i=1$ exactly. Suppose, for contradiction, that
+column $i$ of $N$ is nonzero, say $N_{i'i}=1$, so that $i\in R_{i'}$. Then,
+again by \eqref{eq:ystar} and using $y_j>0$ for all $j$,
+\[
+y_{i'} \;=\; 1-\beta\!\!\sum_{j\in R_{i'}}\! y_j \;\le\; 1-\beta\,y_i
+\;=\; 1-\beta \;<\;0,
+\]
+contradicting $y_{i'}>0$.
+\end{proof}
+
+\begin{corollary}
+\label{cor:Lgeqm}
+If $K$ is permitted and \emph{no} index is isolated in $N$, then every row of
+$N$ is nonzero, and hence $L\ge m$.
+\end{corollary}
+
+Lemma~\ref{lem:zerorow} is elementary, but it is the single most effective of
+the three obstructions in practice, and it carries a message we think has
+been underappreciated: for CTLNs, the binding constraint on stable
+non-clique supports is the \emph{existence} of the positive fixed point, not
+its stability. At $m=5$, Lemma~\ref{lem:permitted} together with an exact
+determination of the permitted set eliminates $8{,}900$ of the $9{,}607$
+isomorphism classes --- $980{,}400$ of the $1{,}048{,}575$ candidate graphs,
+or $93.5\%$ --- before any eigenvalue is ever computed
+(Section~\ref{sec:n5proof}). Note also that Lemma~\ref{lem:zerorow} requires
+only $\beta>1$, so it is strictly weaker than legality and applies in a
+wider range than the CTLN setting proper.
+
+\begin{remark}
+Because permitted-ness is $t$-free, it is \emph{exactly decidable} for a
+given $N$. By Cramer's rule, $y_i = \det(M_i)/\det(M)$ where $M_i$ is $M$
+with its $i$th column replaced by $\mathbf 1$; numerator and denominator are
+integer polynomials in $\beta$ of degree at most $m$ and $m-1$. Hence ``$N$
+is permitted at $\beta$'' is the condition that $m+1$ explicit integer
+polynomials in the single variable $\beta$ share a common sign, which real
+root isolation settles exactly. No sampling in $\beta$ is required.
+\end{remark}
+
+\subsection{Obstruction II (density): too many nonedges is fatal}
+
+Stability of $K$ means every root of
+$\chi(z)=\det(zI_m-K)$ has positive real part, equivalently that
+$p(w) := (-1)^m\chi(-w) = w^m + e_1w^{m-1}+\cdots+e_m$ is a Hurwitz
+polynomial, where $e_k$ is the $k$th elementary symmetric function of the
+eigenvalues of $K$, i.e.\ the sum of the $k\times k$ principal minors of $K$.
+A necessary condition for $p$ to be Hurwitz is that \emph{all} of
+$e_1,\dots,e_m$ be positive. Already $e_2$ is informative.
+
+\begin{lemma}
+\label{lem:e2}
+For $K=I_m+\beta N+tJ_m$ with $N$ a zero-diagonal $0/1$ matrix,
+\[
+e_2 \;=\; \binom m2 (1+2t) \;-\; \beta^2 P \;-\; \beta t L .
+\]
+\end{lemma}
+\begin{proof}
+The principal $2\times2$ minor on $\{a,b\}$ is
+$K_{aa}K_{bb}-K_{ab}K_{ba} = (1+t)^2-(\beta N_{ab}+t)(\beta N_{ba}+t)$. Since
+$N_{ab}\in\{0,1\}$ we have $N_{ab}N_{ba}=1$ exactly on mutual nonedges, so
+expanding gives $(1+t)^2-t^2-\beta^2N_{ab}N_{ba}-\beta t(N_{ab}+N_{ba})
+= 1+2t-\beta^2N_{ab}N_{ba}-\beta t(N_{ab}+N_{ba})$. Summing over the
+$\binom m2$ pairs and using
+$\sum_{a<b}(N_{ab}+N_{ba})=L$ and $\sum_{a<b}N_{ab}N_{ba}=P$ gives the claim.
+\end{proof}
+
+\begin{theorem}[Density obstruction]
+\label{thm:density}
+Let $N$ be a zero-diagonal $0/1$ matrix of size $m$ with
+\[
+L \;\ge\; \binom m2 .
+\]
+Then $e_2<0$ at every point of the legal region $\mathcal L$, and
+consequently $K=I_m+\beta N+tJ_m$ is \textbf{never} stable --- for any legal
+$(\beta,t)$, and regardless of whether it is permitted.
+\end{theorem}
+\begin{proof}
+Write $B=\binom m2$. Substituting $\beta=2+s$, $t=(1+v)/s$
+(Lemma~\ref{lem:quadrant}) into Lemma~\ref{lem:e2} and multiplying by $s>0$,
+\begin{equation}
+\label{eq:se2}
+s\,e_2 \;=\; -P s^3 \;-\; 4P s^2 \;-\; L\,s v
+\;+\; (B-L-4P)\,s \;+\; 2(B-L)\,v \;+\; 2(B-L).
+\end{equation}
+Since $P\ge0$, the coefficients of $s^3$, $s^2$ and $sv$ are $\le0$, and the
+coefficient of $sv$ is $-L<0$ strictly (as $L\ge B\ge1$). If $L\ge B$ then the
+coefficients of $v$ and of $1$ are $2(B-L)\le 0$, and the coefficient of $s$
+is $B-L-4P\le -4P\le 0$. Hence every coefficient of \eqref{eq:se2} is $\le0$
+with at least one $<0$, so $s\,e_2<0$ for all $s,v>0$, i.e.\ $e_2<0$ on
+$\mathcal L$. As $e_2>0$ is necessary for stability, $K$ is never stable.
+\end{proof}
+
+Since $L$ counts nonedges among the $m(m-1)$ ordered pairs,
+$L\ge\binom m2$ says exactly that at least half of the possible directed
+edges are absent. So Theorem~\ref{thm:density} can be stated as:
+
+\begin{corollary}
+\label{cor:halfedges}
+A support admitting a stable (not necessarily permitted) full-support fixed
+point must have \emph{strictly more than half} of its $m(m-1)$ possible
+directed edges present.
+\end{corollary}
+
+\begin{remark}[Scale of the effect, and a consistency check]
+\label{rem:scale}
+At $m=5$ the threshold is $L\ge10$, which rules out $616{,}666$ of the
+$1{,}048{,}575$ candidate matrices --- $58.8\%$ --- by a single inequality.
+At $m=6$ the threshold is $L\ge15$. Geneson's six-neuron counterexample
+graph (Figure~\ref{fig:sixnode}) has $19$ directed edges among $30$ ordered
+pairs, hence $L=11<15$: it necessarily satisfies
+Theorem~\ref{thm:density}, as it must, but it is not far inside the
+permitted range, which is one more indication of how tightly engineered that
+example is.
+\end{remark}
+
+\begin{remark}[A sharper version on $\beta\ge3$]
+\label{rem:beta3}
+Setting $s=1+a$ in \eqref{eq:se2} (i.e.\ restricting to $\beta\ge3$) gives
+\[
+s\,e_2 \;=\; -P a^3 - 7P a^2 - L\,av
++ (B-L-15P)\,a + (2B-3L)\,v + (3B-3L-9P),
+\]
+so on $\beta\ge3$ the condition $e_2<0$ throughout is implied by
+\[
+L \ge \tfrac23 B, \qquad L+3P\ge B, \qquad L+15P \ge B,
+\]
+of which the third is redundant given the second. At $m=5$ ($B=10$) this
+reads $L\ge7$ and $L+3P\ge10$. We use this refinement in
+Section~\ref{sec:n5straggler}.
+\end{remark}
+
+\subsection{The density obstruction at \texorpdfstring{$e_3$}{e3}: half the
+threshold, at every size}
+\label{sec:e3}
+
+Theorem~\ref{thm:density} uses only $e_2$. The same method applied to $e_3$
+halves the threshold at every $m$, at the cost of two side conditions. Two
+further statistics of the nonedge matrix are needed:
+\[
+T \;:=\; \sum_{|S|=3}\det N_S \;=\; \tfrac13\tr N^3,
+\qquad
+\sigma \;:=\; \mathbf 1^\top N^2\mathbf 1 \;=\; \sum_{b}c_b r_b ,
+\]
+where $r_b,c_b$ are the $b$th row and column sums of $N$. Combinatorially $T$
+counts the directed $3$-cycles of nonedges, once per orientation, and $\sigma$
+counts the directed $2$-paths of nonedges (including the degenerate ones
+$a\to b\to a$, which contribute $\tr N^2 = 2P$). Write
+\[
+\Delta \;:=\; \sigma - mP .
+\]
+
+\begin{lemma}
+\label{lem:e3}
+For $K=I_m+\beta N+tJ_m$,
+\begin{equation}
+\label{eq:e3}
+e_3 \;=\; \binom m3 + \beta^3 T - (m-2)\beta^2 P
+\;+\; t\Bigl[\,3\binom m3 - (m-2)\beta L + \beta^2\Delta \,\Bigr].
+\end{equation}
+In particular $e_3$ is \emph{affine} in $t$.
+\end{lemma}
+\begin{proof}
+Since $J_m=\mathbf 1\mathbf 1^\top$ has rank one,
+$\det(A+t\mathbf 1\mathbf 1^\top)=\det A+t\,\mathbf 1^\top\!\operatorname{adj}(A)\mathbf 1$
+for every $A$, so each $3\times3$ principal minor of $K$ --- and hence $e_3$
+--- is affine in $t$. It remains to identify the two coefficients.
+
+\emph{Constant term.} For $|S|=3$, $\det(I_3+\beta N_S) = 1 + \beta^2 \mu_2(N_S)
++ \beta^3\det N_S$ where $\mu_2$ is the sum of the $2\times2$ principal
+minors, the $\beta^1$ term vanishing because $\tr N_S=0$. A $2\times2$
+principal minor of a zero-diagonal matrix is $-N_{ab}N_{ba}$, so
+$\mu_2(N_S)=-P_S$. Summing over the $\binom m3$ triples and using that each
+pair lies in $m-2$ triples gives $\binom m3-(m-2)\beta^2P+\beta^3T$.
+
+\emph{Linear term.} Expanding $\mathbf 1^\top\!\operatorname{adj}(I_3+\beta
+N_S)\mathbf 1$ directly gives
+\[
+\mathbf 1^\top\!\operatorname{adj}(I_3+\beta N_S)\mathbf 1
+\;=\; 3 - \beta L_S + \beta^2\bigl(\mathrm{off}_S - P_S\bigr),
+\qquad
+\mathrm{off}_S := \sum_{\substack{i,j\in S\\ i\ne j}}(N_S^2)_{ij}.
+\]
+Now sum over $S$. First $\sum_S L_S = (m-2)L$ and $\sum_S P_S=(m-2)P$. Next,
+a term of $\mathrm{off}_S$ is $N_{ib}N_{bj}$ with $i\ne j$ and $b\in S$; since
+$N$ has zero diagonal, $b\notin\{i,j\}$, so $i,b,j$ are distinct and the
+triple $S=\{i,b,j\}$ is the unique one containing that $2$-path. Hence
+$\sum_S\mathrm{off}_S=\sum_{i\ne j}(N^2)_{ij}=\sigma-\tr N^2=\sigma-2P$, and
+the $\beta^2$ coefficient totals $(\sigma-2P)-(m-2)P=\Delta$.
+\end{proof}
+
+\begin{theorem}[Density obstruction at $e_3$]
+\label{thm:density3}
+Suppose the nonedge matrix $N$ satisfies
+\[
+\textbf{(i)}\;\; T=0
+\qquad\text{and}\qquad
+\textbf{(ii)}\;\; \sigma \le mP \quad(\text{i.e. } \Delta\le0),
+\]
+and that
+\[
+L \;\ge\; \frac{3\binom m3 + 4\Delta}{2(m-2)} .
+\]
+Then $e_3<0$ at every point of the legal region, so $K$ is never stable.
+Since $\Delta\le0$, it is enough that
+\[
+L \;\ge\; \frac{3\binom m3}{2(m-2)} \;=\; \frac12\binom m2 \;=\; \frac B2 .
+\]
+\end{theorem}
+\begin{proof}
+Substitute $\beta=2+s$, $t=(1+v)/s$ into \eqref{eq:e3} and multiply by $s>0$.
+Collecting coefficients of $s^iv^j$ gives exactly
+\[
+\begin{array}{llll}
+s^4\!: & T &
+s^3\!: & 6T-(m-2)P \\
+s^2\!: & 12T-4(m-2)P+\Delta &
+s^1\!: & 8T-4(m-2)P+\binom m3-(m-2)L+4\Delta \\
+s^0\!: & 3\binom m3-2(m-2)L+4\Delta &
+s^2v\!: & \Delta \\
+s^1v\!: & -(m-2)L+4\Delta &
+s^0v\!: & 3\binom m3-2(m-2)L+4\Delta .
+\end{array}
+\]
+Under (i) and (ii) the $s^4$, $s^3$, $s^2$, $s^2v$ and $s^1v$ coefficients are
+$\le0$ immediately. The hypothesis on $L$ makes the $s^0$ and $s^0v$
+coefficients $\le0$, and then the $s^1$ coefficient is
+at most
+$-4(m-2)P-\tfrac12\binom m3+2\Delta<0$, using
+$(m-2)L\ge\tfrac32\binom m3+2\Delta$ from the hypothesis together with
+$P\ge0$ and $\Delta\le0$. So every
+coefficient is $\le0$ with at least one $<0$, whence $s\,e_3<0$ throughout
+$s,v>0$.
+\end{proof}
+
+\begin{remark}[What this buys, and what it costs]
+\label{rem:e3cost}
+The threshold is exactly half of Theorem~\ref{thm:density}'s at every size:
+$L\ge5$ rather than $L\ge10$ at $m=5$, and $L\ge8$ rather than $L\ge15$ at
+$m=6$. But conditions (i) and (ii) are genuine restrictions, and it is worth
+being precise about the trade. Over all $1{,}048{,}575$ nonedge matrices at
+$m=5$: $T=0$ holds for $156{,}531$, $\Delta\le0$ for $51{,}537$, and both for
+$36{,}057$. The full criterion of Theorem~\ref{thm:density3} fires on
+$34{,}447$ matrices, of which $33{,}465$ are \emph{not} reached by
+Theorem~\ref{thm:density}; together the two close $650{,}131$ matrices
+($62.0\%$) against $58.8\%$ for $e_2$ alone. Inside the $n=5$ funnel of
+Section~\ref{sec:funnel} the effect is sharper, because permittedness has
+already removed the bulk: of the $707$ ever-permitted classes, $e_2$ kills
+$422$ and $e_3$ kills $72$, of which $64$ are new, so stage~B's residue drops
+from $285$ classes to $221$.
+\end{remark}
+
+\begin{remark}[Why Geneson's counterexample escapes]
+\label{rem:genesonescape}
+Theorem~\ref{thm:density3} must not fire on the six-neuron counterexample,
+which has a genuinely stable non-clique fixed point --- and it does not, for a
+reason worth recording. That graph's nonedge matrix has
+\[
+L=11,\qquad P=1,\qquad T=4,\qquad \sigma=22,\qquad \Delta=16 ,
+\]
+so it fails \emph{both} side conditions: its nonedge digraph contains four
+directed $3$-cycles, and $\sigma$ exceeds $mP=6$ by a wide margin. Read
+contrapositively, Theorem~\ref{thm:density3} says that a counterexample with
+$L\ge B/2$ must contain a directed triangle of nonedges or an excess of
+nonedge $2$-paths over mutual nonedges. Geneson's example does both, and
+Remark~\ref{rem:scale} already showed it sits at $L=11$, comfortably below the
+$e_2$ threshold of $15$ but \emph{above} the $e_3$ threshold of $8$: it is
+precisely the side conditions, not the density, that let it through.
+\end{remark}
+
+\subsection{Obstruction III (spectral): exact parameter-free eigenvalues}
+
+The $tJ_m$ term in $K$ is a rank-one, all-to-all offset. Any direction whose
+entries sum to zero is therefore \emph{blind} to it --- and this, rather than
+anything about cycles, is the real content of the eigenvector argument used
+in \cite{geneson2026six}.
+
+\begin{lemma}[Spectral obstruction]
+\label{lem:exacteig}
+Let $a\in\mathbb C^m$ satisfy
+\[
+a^{\!\top}N \;=\; \mu\, a^{\!\top}
+\qquad\text{and}\qquad
+\textstyle\sum_i a_i \;=\; 0 .
+\]
+Then $a^{\!\top}K = (1+\beta\mu)\,a^{\!\top}$ for \textbf{every} $t$; that
+is, $1+\beta\mu$ is an eigenvalue of $K$ at every $t$, exactly and not
+merely asymptotically. Consequently, if
+$\RE\mu\le-\tfrac12$ then $K$ is unstable at every legal $(\beta,t)$,
+since
+\[
+\RE(1+\beta\mu) \;\le\; 1-\frac\beta2 \;<\;0
+\qquad\text{for all }\beta>2 .
+\]
+\end{lemma}
+\begin{proof}
+$a^{\!\top}K = a^{\!\top} + \beta\,a^{\!\top}N
++ t\,(a^{\!\top}\mathbf 1)\mathbf 1^{\!\top}
+= a^{\!\top} + \beta\mu\,a^{\!\top} + 0$. The bound follows from $\beta>2$.
+\end{proof}
+
+\begin{remark}
+For $\mu\ne0$ the hypothesis $\sum_ia_i=0$ is equivalent to $a$ being
+orthogonal to the row-sum vector $N\mathbf 1$, since
+$a^{\!\top}\mathbf 1 = \mu^{-1}a^{\!\top}(N\mathbf 1)$. In particular, if $N$
+has constant row sums $d$ then \emph{every} eigenvector of $N^{\!\top}$ other
+than $\mathbf 1$ qualifies, and the whole spectrum of $K$ is $t$-free apart
+from the single eigenvalue $1+\beta d+mt$.
+\end{remark}
+
+It is useful to package Lemma~\ref{lem:exacteig} invariantly, because in that
+form it is immediately computable and does not require guessing an
+eigenvector.
+
+\begin{proposition}
+\label{prop:krylov}
+Let $\mathcal K = \operatorname{span}\{\mathbf 1, N\mathbf 1, N^2\mathbf 1,
+\ldots\}$ be the Krylov subspace of $N$ at $\mathbf 1$, and let
+$W=\mathcal K^{\perp}$. Then $W\subseteq\mathbf 1^\perp$, $W$ is invariant
+under $a\mapsto N^{\!\top}a$, $\dim W = m-\dim\mathcal K$, and
+\[
+\operatorname{spec}(K) \;\supseteq\;
+\bigl\{\,1+\beta\mu \;:\; \mu\in\operatorname{spec}\bigl(N^{\!\top}|_W\bigr)\,\bigr\}
+\qquad\text{for every } t .
+\]
+\end{proposition}
+\begin{proof}
+$a\in W$ means $a^{\!\top}N^k\mathbf 1=0$ for all $k\ge0$; taking $k=0$ gives
+$W\subseteq\mathbf 1^\perp$, and $(N^{\!\top}a)^{\!\top}N^k\mathbf 1
+= a^{\!\top}N^{k+1}\mathbf 1 = 0$ gives invariance. On $W$ we then have
+$a^{\!\top}K = a^{\!\top}(I+\beta N)$ as in Lemma~\ref{lem:exacteig}, so
+$W$ is $K^{\!\top}$-invariant and the spectrum of $K^{\!\top}|_W$, namely
+$1+\beta\operatorname{spec}(N^{\!\top}|_W)$, is contained in that of $K$.
+\end{proof}
+
+\begin{corollary}[The cycle case]
+\label{cor:cycle}
+Let $C=\{i_1,\ldots,i_\ell\}$ be a set of indices such that, for each $s$,
+row $i_s$ of $N$ has \emph{exactly one} nonzero entry, namely
+$N_{i_s i_{s+1}}=1$ (indices mod $\ell$). Put $\zeta=e^{2\pi i/\ell}$ and
+$a_{i_s}=\zeta^{-(s-1)}$, with $a_b=0$ for $b\notin C$. Then
+$a^{\!\top}N=\zeta\,a^{\!\top}$ and $\sum_i a_i=0$, so
+Lemma~\ref{lem:exacteig} applies with $\mu=\zeta$ and
+$\RE\mu=\cos(2\pi/\ell)$. In particular $\ell=3$ gives
+$\RE\mu=-\tfrac12$ exactly and $\ell=2$ gives $\RE\mu=-1$, so in both cases
+the graph is unstable at every legal $(\beta,t)$.
+\end{corollary}
+\begin{proof}
+$\sum_i a_i = \sum_{s=0}^{\ell-1}\zeta^{-s}=0$. For $b\notin C$ we have
+$N_{ab}=0$ for every $a\in C$ (each such row's only entry lies in $C$), so
+$(a^{\!\top}N)_b=0=\zeta a_b$. For $b=i_{s+1}\in C$ only $a=i_s$ contributes,
+giving $(a^{\!\top}N)_{i_{s+1}}=\zeta^{-(s-1)}=\zeta\cdot\zeta^{-s}
+=\zeta\,a_{i_{s+1}}$.
+\end{proof}
+
+The condition $\sum_i a_i = 0$ holds automatically for a cycle because
+$1+\zeta^{-1}+\cdots+\zeta^{-(\ell-1)}=0$; this is precisely why the
+$3$-cycle argument of \cite{geneson2026six} works, and
+Lemma~\ref{lem:exacteig} shows that nothing about cycles was essential. Two
+differences from the published form are worth recording. First, the statement
+is \emph{exact in $t$} --- it needs no appeal to Lemma~\ref{lem:asymptotic}
+or to any large-$t$ limit. Second, it applies far beyond cycles. At $m=5$,
+Proposition~\ref{prop:krylov} with $\RE\mu\le-\tfrac12$ eliminates
+$3{,}646$ of the $9{,}390$ isomorphism classes with no isolated index
+($38.8\%$) outright, whereas only $444$ of those $3{,}646$ ($12.2\%$) have
+the clean cycle structure of Corollary~\ref{cor:cycle}. The distribution of
+the fatal eigenvalue is also informative: $\mu=-1$ occurs for $3{,}335$ of
+the $3{,}646$ classes and $\mu=-\tfrac12$ for only $208$, with the remainder
+spread over values such as $-2$, $-\tfrac{1+\sqrt5}2$ and $-1.7549\ldots$.
+So the typical fatal eigenvalue sits at twice the depth of the
+$-\tfrac12$ barrier, and only a couple of hundred classes sit exactly on
+it --- those are the extremal ones of Section~\ref{sec:tight}.
+
+\section{Consequences at $n=5$: the Conjecture Holds}
+\label{sec:n5proof}
+
+\subsection{Reduction to a single linear-algebra question}
+
+\begin{proposition}
+\label{prop:reduction}
+Let $G$ be any directed graph on $5$ nodes. If $G$ admits a CTLN with a
+stable, non-target-free-clique fixed point, that fixed point's support must
+be the \textbf{full node set} $\{1,\ldots,5\}$.
+\end{proposition}
+\begin{proof}
+By Theorem~\ref{thm:n4}, every subset of size at most $4$ already satisfies
+the target-free-clique characterization, regardless of the ambient graph.
+The only subset of a $5$-node graph not covered by this theorem is the
+full node set.
+\end{proof}
+
+With $\sigma=[5]$ the off-neuron inequalities \eqref{eq:offneuron} are
+vacuous, and the question becomes purely one of linear algebra: \emph{for
+which nonzero $5\times5$ zero-diagonal $0/1$ matrices $N$ does there exist
+$(\beta,t)\in\mathcal L$ with $K=I_5+\beta N+tJ_5$ both permitted and
+stable?} ($N=0$ is the complete graph, i.e.\ the clique case, which the
+conjecture allows.) We emphasize that Proposition~\ref{prop:reduction} is the
+one place where we lean on an external result we have not independently
+verified; see Section~\ref{sec:status}.
+
+Isomorphic graphs give conjugate $K$'s, so it suffices to work up to the
+$S_5$ action $N\mapsto\Pi N\Pi^{\!\top}$. Canonicalizing all
+$2^{20}-1=1{,}048{,}575$ nonzero $N$ under this action yields exactly
+\textbf{$9{,}607$ isomorphism classes}, distributed by the number $h$ of
+non-isolated indices as follows.
+
+\begin{table}[h]
+\centering
+\begin{tabular}{@{}rrrr@{}}
+\toprule
+$h$ & $r=5-h$ & graphs & classes \\
+\midrule
+2 & 3 & $30$ & $2$ \\
+3 & 2 & $540$ & $13$ \\
+4 & 1 & $19{,}305$ & $202$ \\
+5 & 0 & $1{,}028{,}700$ & $9{,}390$ \\
+\midrule
+ & & $1{,}048{,}575$ & $9{,}607$ \\
+\bottomrule
+\end{tabular}
+\caption{Census of the $n=5$ candidate matrices. Here $r$ is the number of
+indices isolated in $N$, i.e.\ universal hubs. The case $h=5$ --- no hub at
+all --- is $98.1\%$ of the problem, and is structurally the regime in which
+Geneson's $n=6$ counterexample lives.}
+\label{tab:census}
+\end{table}
+
+\subsection{The squeeze}
+
+The first two obstructions immediately confine any counterexample to a
+narrow window.
+
+\begin{proposition}
+\label{prop:window}
+Let $N$ be a nonzero $5\times5$ zero-diagonal $0/1$ matrix with no index
+isolated in $N$, and suppose $K$ is permitted and stable at some
+$(\beta,t)\in\mathcal L$. Then
+\[
+5 \;\le\; L \;\le\; 9 .
+\]
+\end{proposition}
+\begin{proof}
+The lower bound is Corollary~\ref{cor:Lgeqm} with $m=5$; the upper bound is
+Theorem~\ref{thm:density}, which gives $L<\binom52=10$.
+\end{proof}
+
+So a counterexample must be \emph{sparse enough in nonedges} to survive the
+density obstruction, yet \emph{not too sparse}, or the fixed point fails to
+exist at all. This two-sided squeeze is the conceptual heart of the $n=5$
+result: the two obstructions push from opposite directions, and at $n=5$ the
+gap between them is only five values of $L$.
+
+\subsection{The elimination funnel}
+\label{sec:funnel}
+
+Proposition~\ref{prop:window} is not by itself enough --- $3{,}721$ classes
+with $h=5$ lie in the window $5\le L\le9$ --- so we apply the three
+obstructions in full, in order of cost. The result is Table~\ref{tab:funnel}.
+Every stage is exact: Stage~A is exact real root isolation in a single
+variable, Stage~B is Theorem~\ref{thm:density}, Stage~C is
+Proposition~\ref{prop:krylov} with exact rational linear algebra, and
+Stage~D is the coefficient-sign certificate of Section~\ref{sec:obstructions}.
+
+\begin{table}[h]
+\centering
+\begin{tabular}{@{}clrrr@{}}
+\toprule
+ & eliminated by & classes & graphs & classes left \\
+\midrule
+A & not permitted (Lemma~\ref{lem:permitted}, exact in $\beta$)
+  & $8{,}900$ & $980{,}400$ & $707$ \\
+B & $L\ge10$ (Theorem~\ref{thm:density})
+  & $422$ & $40{,}896$ & $285$ \\
+C & $\RE\mu\le-\tfrac12$ (Proposition~\ref{prop:krylov})
+  & $131$ & $12{,}864$ & $154$ \\
+D & single coefficient-sign certificate
+  & $141$ & $13{,}325$ & $13$ \\
+E--G & the $13$ named stragglers (Section~\ref{sec:n5straggler})
+  & $13$ & $1{,}090$ & $\mathbf 0$ \\
+\midrule
+ & total & $9{,}607$ & $1{,}048{,}575$ & \\
+\bottomrule
+\end{tabular}
+\caption{Elimination funnel at $n=5$. Every one of the $9{,}607$
+isomorphism classes is accounted for by exactly one stage; nothing is left
+over and nothing is double-counted.}
+\label{tab:funnel}
+\end{table}
+
+Two features of Table~\ref{tab:funnel} deserve comment. First, Stage~A does
+almost all the work: $93\%$ of classes never admit the positive fixed point
+in the first place. Restricted to $h=5$, only $668$ of $9{,}390$ classes are
+ever permitted at any $\beta>2$.
+
+Second --- and we want to be careful here, because it is easy to overstate
+--- the obstructions should not be read as reducing a million graphs to $154$
+``by hand.'' Only two of the filters require no computation at all:
+Lemma~\ref{lem:zerorow} (does some row of $N$ vanish while its column does
+not?) and Theorem~\ref{thm:density} (count the $1$s). Between them these two
+inspections dispose of $7{,}535$ classes, or $820{,}301$ of the
+$1{,}048{,}575$ graphs --- $78.2\%$ --- with no arithmetic beyond counting.
+The remaining $2{,}072$ classes are settled by per-class exact computation:
+$1{,}787$ by the full permitted-set determination of
+Section~\ref{sec:obstructions} (one-variable exact root isolation),
+$131$ by Proposition~\ref{prop:krylov} (exact rational linear algebra on a
+matrix of size $\le5$), and the last $154$ by the certificates of
+Section~\ref{sec:cert} and the casework of Section~\ref{sec:n5straggler}.
+Note in particular that Lemma~\ref{lem:zerorow} accounts for $2{,}599$ of the
+$4{,}386$ classes that are never permitted --- $59\%$ --- so it explains much,
+but not all, of why permitted-ness is so restrictive.
+
+The right way to read the three obstructions, then, is that they eliminate
+the \emph{continuum} rather than the graphs. Without them one faces a
+two-parameter family per graph and can only sample it; with them,
+permitted-ness becomes a question in the single variable $\beta$
+(Lemma~\ref{lem:permitted}), the density bound becomes a coefficient check,
+the spectral obstruction is exact in $t$, and the residual cases become
+polynomial sign conditions. That is what makes an exhaustive \emph{exact}
+treatment possible at all.
+
+\subsection{Stage D: the certificates}
+\label{sec:cert}
+
+For Stage~D we use the following immediate consequence of
+Lemma~\ref{lem:quadrant}.
+
+\begin{lemma}[Certificate format]
+\label{lem:certificate}
+Let $Q$ be any of $e_2,\ldots,e_5$ or the Hurwitz determinants
+$\Delta_2,\Delta_3,\Delta_4$ of
+$p(w)=w^5+e_1w^4+e_2w^3+e_3w^2+e_4w+e_5$. Stability of $K$ requires $Q>0$.
+If, after substituting $\beta=2+s$, $t=(1+v)/s$ and clearing the resulting
+positive power of $s$, the numerator of $Q$ has all its $(s,v)$-coefficients
+$\le0$ with at least one $<0$, then $Q<0$ throughout $\mathcal L$ and $K$ is
+never stable.
+\end{lemma}
+
+Searching over those seven quantities closes $141$ of the $154$ classes
+remaining after Stage~C. The distribution of which quantity fires is
+$\Delta_3$: $47$, $e_4$: $45$, $e_3$: $32$, $e_5$: $12$, $\Delta_4$: $5$.
+Each such certificate is a single explicit integer polynomial whose
+coefficients a reader can check independently; none involves sampling,
+floating-point arithmetic, or any appeal to our code.
+
+\subsection{The thirteen stragglers}
+\label{sec:n5straggler}
+
+Thirteen classes survive Stages A--D. They split as follows.
+
+\paragraph{Eight classes with $h\le4$.}
+These (codes $819$; $4915,4917,4919$; $13107,13109,13110,13111$ in the
+indexing of our enumeration) are closed by Proposition~\ref{prop:krylov}:
+in each case the characteristic polynomial of $N^{\!\top}|_W$ is
+$\lambda+1$, $\lambda^2+\lambda$, or $\lambda^3+2\lambda^2+\lambda$, so
+$\mu=-1$ \emph{exactly} and Lemma~\ref{lem:exacteig} applies with room to
+spare. They are listed separately only because the cheap numeric prefilter
+used to order Stage~C missed them; there is nothing delicate about them.
+
+\paragraph{Three classes closed by explicit factorization.}
+For these, $-\operatorname{numer}(\Delta_4)$ has mixed-sign coefficients, so
+Lemma~\ref{lem:certificate} does not fire directly, but the polynomial
+factors. The cleanest instance is
+\[
+N=\begin{pmatrix}
+0&0&1&1&0\\ 0&0&1&1&1\\ 1&0&0&0&0\\ 1&0&0&0&0\\ 1&0&0&0&0
+\end{pmatrix},
+\]
+for which
+\begin{align*}
+-\operatorname{numer}(\Delta_4) \;=\; 2\,&\bigl(4s^3-s^2v+15s^2+12sv+20s+8v+8\bigr)^2 \\
+\times\;&\bigl(4s^4+11s^3v+27s^3+60s^2v+68s^2+40sv^2+116sv+76s+30v^2+60v+30\bigr),
+\end{align*}
+a perfect square times a polynomial with \emph{all} coefficients positive.
+Hence $\Delta_4\le0$ on all of $\mathcal L$. The remaining two close because
+every coefficient of $-\operatorname{numer}(\Delta_4)$, viewed as a
+polynomial in $v$, is a one-variable polynomial in $s$ that is positive on
+$s>0$ (verified by exact real root isolation).
+
+\paragraph{Two genuinely degenerate classes.}
+\label{sec:degenerate}
+The last two,
+\[
+N_{1}=\begin{pmatrix}
+0&1&1&0&0\\ 0&0&0&0&1\\ 0&0&0&1&0\\ 0&1&0&0&0\\ 1&0&0&0&0
+\end{pmatrix}
+\quad(L=6),
+\qquad
+N_{2}=\begin{pmatrix}
+0&0&0&1&0\\ 0&0&1&1&0\\ 0&0&0&1&1\\ 0&1&0&0&0\\ 1&0&0&0&0
+\end{pmatrix}
+\quad(L=7),
+\]
+resist every certificate of the above kinds, and the reason is structural and
+worth recording, since it is the one place where the method genuinely runs
+out.
+
+For $N_1$, at
+\[
+\beta = 3.35418598161461\ldots, \qquad t = 2.85790076023169\ldots,
+\]
+the eigenvalues of $K$ are
+\[
+19.2895038\ldots, \qquad \pm\,1.541752475\ldots \;\pm\; 2.682949179\ldots\, i,
+\]
+a quartet \emph{exactly symmetric about the imaginary axis} together with one
+real eigenvalue. Equivalently, the characteristic polynomial factors there as
+$(w+r)(w^4+Aw^2+B)$: a real root times an \emph{even} quartic. That forces
+$e_3=e_1e_2$ and $e_5=e_1e_4$, hence
+\[
+\Delta_2=\Delta_3=\Delta_4=0 \qquad\text{simultaneously.}
+\]
+An even quartic always has its roots in $\pm$ pairs, so such a $K$ is
+certainly not stable; but every Hurwitz determinant degenerates at that
+point, which is exactly why no coefficient-sign, Pol\'ya-type, or
+nonnegative-combination certificate can exist for these two graphs. All such
+certificates witness \emph{strict} positivity, whereas here
+$-\operatorname{numer}(\Delta_4)$ is only nonnegative, with an interior
+touching zero.
+
+That the zero is exact, and isolated, we establish algebraically. Writing
+$f=-\operatorname{numer}(\Delta_4)$ and eliminating $v$ from
+$\{f=\partial_vf=0\}$ and from $\{f=\partial_sf=0\}$, the greatest common
+divisor of the two resultants is, for $N_1$,
+\[
+640\,s^{12}(s+2)^{12}\cdot
+\bigl(9s^{12}+168s^{11}+942s^{10}+1078s^{9}-3704s^{8}-9952s^{7}+2912s^{6}
++25376s^{5}+8000s^{4}-34560s^{3}-13568s^{2}+18432s+9216\bigr)^{2},
+\]
+in which the degree-$12$ factor appears \textbf{squared} --- the exact
+algebraic signature of a double, i.e.\ touching, zero. Its relevant positive
+root is $s=1.3541859816130821\ldots$, agreeing to eleven digits with the
+independently located minimum of $f$. For $N_2$ the same computation returns
+\[
+\bigl(27s^{12}+462s^{11}+2895s^{10}+8456s^{9}+12512s^{8}+5152s^{7}-6608s^{6}
+-1920s^{5}+13824s^{4}+2048s^{3}-18688s^{2}-6144s+4096\bigr)^{2},
+\]
+with root $s=0.8796152231086649\ldots$ (there $\beta=2.87961\ldots$,
+$t=6.33502\ldots$, and the eigenvalues are $36.675\ldots$ and
+$\pm1.732903957\ldots\pm1.832646799\ldots i$).
+
+It remains to prove that $\Delta_4\le0$ on all of $\mathcal L$ for these two
+classes. No certificate of the kinds used in Stage~D can do it, for the reason
+just given; and an SOS/Positivstellensatz witness, the usual remedy, requires
+a semidefinite solver and --- as the Motzkin polynomial
+$s^4v^2+s^2v^4-3s^2v^2+1$ reminds us --- need not exist at all for a
+polynomial that is nonnegative on a quadrant. We therefore decide the question
+outright, by a sign-invariant decomposition of the quadrant. This is exact,
+finite, uses nothing but integer arithmetic, and is what closes the last gap.
+
+\begin{proposition}[Exact decision on the quadrant]
+\label{prop:cad}
+Let $f\in\mathbb Z[s,v]$, let $\ell(s)$ be its leading coefficient as a
+polynomial in $v$, let $d(s)=\operatorname{disc}_v f$, and let
+$f_0(s)=f(s,0)$. Put $\mathrm{Crit}=\operatorname{sqfree}(\ell\, d\, f_0)$ and
+let $r_1<\cdots<r_k$ be the positive real roots of $\mathrm{Crit}$. If, for one
+rational sample point $c_i$ in each of the $k+1$ intervals
+$(0,r_1),\dots,(r_k,\infty)$, the univariate polynomial $f(c_i,v)$ has no real
+root in $v>0$ and is positive at one point of it, then $f>0$ on
+$\bigl((0,\infty)\setminus\{r_1,\dots,r_k\}\bigr)\times(0,\infty)$ and hence,
+by continuity, $f\ge0$ on the whole open quadrant.
+\end{proposition}
+\begin{proof}
+On a connected subinterval $I\subseteq(0,\infty)$ disjoint from
+$Z(\mathrm{Crit})$ we have $\ell\ne0$, so $\deg_vf(s,\cdot)$ is constant and its
+roots stay bounded on compact subsets of $I$; $d\ne0$, so those roots are
+simple and depend continuously on $s$; and $f_0\ne0$, so no root can cross
+$v=0$. Hence the number of real roots of $f(s,\cdot)$ in $v>0$ is constant on
+$I$ --- this is the standard delineability argument of cylindrical algebraic
+decomposition. If that number is $0$ at the sample $c_i$, it is $0$ on all of
+$I$, so $f$ has no zero on the connected open set $I\times(0,\infty)$ and its
+sign there is constant, equal to its (positive) sign at $c_i$. The intervals
+$(0,r_1),\dots,(r_k,\infty)$ exhaust $(0,\infty)$ up to the $k$ points $r_i$,
+so $f>0$ off finitely many slices and $f\ge0$ everywhere by continuity.
+\end{proof}
+
+Each hypothesis is decided exactly: real root isolation for the $r_i$, Sturm
+sequences for the root counts, and rational evaluation for the signs. The
+sample points need not be guessed well --- they are proposed from
+floating-point root estimates and then \emph{verified}, by exact Sturm counts,
+to lie one per interval, so no step depends on the floats.
+
+\begin{proposition}
+\label{prop:degenclosed}
+For $N_1$ and $N_2$, $\Delta_4\le0$ at every point of $\mathcal L$.
+Consequently neither graph admits a stable fixed point anywhere on
+$\mathcal L$, and the target-free clique conjecture is not violated by either.
+\end{proposition}
+\begin{proof}
+Apply Proposition~\ref{prop:cad} to $f=-\operatorname{numer}(\Delta_4)$, whose
+$v$-degree is $4$. For $N_1$, $\mathrm{Crit}$ has degree $45$ with irreducible
+factors of degrees $1,6,12,12,14$ and exactly two positive roots,
+\[
+r_1=1.3541859816\ldots,\qquad r_2=1.4009308846\ldots,
+\]
+the first of which is precisely the degenerate point located above --- the
+decomposition rediscovers it, independently, as a critical slice. Taking
+\[
+c_1=1,\qquad c_2=\tfrac75,\qquad c_3=2,
+\]
+Sturm's theorem gives $0$ real roots of $f(c_i,v)$ in $v>0$ for each $i$, and
+$f(c_i,1)>0$. For $N_2$ the positive roots of $\mathrm{Crit}$ are
+$0.3460815924\ldots$ and $0.8796152231\ldots$ (again the degenerate point), and
+$c_1=\tfrac13$, $c_2=\tfrac12$, $c_3=1$ give the same three counts. Hence
+$f\ge0$, i.e.\ $\Delta_4\le0$, on $\mathcal L$ in both cases. Since stability
+requires $\Delta_4>0$ \emph{strictly}, both classes are eliminated.
+\end{proof}
+
+So the whole witness for each of these two classes is three Sturm root counts
+at three small rationals, plus the factorization of one integer polynomial ---
+comparable in size to the Stage~D certificates, and verifiable without an SDP
+solver. Equality is confined to the critical slices, and at the degenerate
+point itself the eigenvalues are the explicit quartets computed above, with
+minimum real part $\approx-1.54$ and $\approx-1.73$.
+
+The earlier numerical evidence now serves only as corroboration, and it
+agrees: $\operatorname{numer}(\Delta_4)\le0$ at all sixteen points of rings of
+radius $10^{-2},10^{-3},10^{-4}$ about each degenerate point, at all
+$17{,}423$ points of an exact-rational grid over $\mathcal L$, and at all
+$96{,}000$ points of a $60$-digit logarithmic sweep; at no sampled point of
+either class do all the Hurwitz conditions hold simultaneously.
+
+\begin{remark}[The same procedure closes all five hard classes]
+\label{rem:cadall}
+Proposition~\ref{prop:cad} is not a patch for two awkward cases. Applied
+uniformly to the five classes that survive Stage~C with $h=5$, it closes all
+five on $\Delta_4$ --- the three of the previous paragraph included, so their
+hand-found factorizations, while prettier, are not needed. For two of the five
+it even returns the stronger verdict $\Delta_4<0$ \emph{strictly}
+($\mathrm{Crit}$ has no positive root at all, so the quadrant is a single
+cell). It also reproduces the Stage~D verdict on every sampled class where a
+coefficient-sign certificate was already known, which is the cross-check that
+the two independent implementations agree.
+\end{remark}
+
+\subsection{The theorem, and its exact logical status}
+\label{sec:status}\label{sec:anatomy}
+
+\begin{theorem}
+\label{thm:n5}
+Let $G$ be a directed graph on $5$ nodes and let $(W,b)$ be a CTLN on $G$
+with legal parameters. Then every stable fixed point of $(W,b)$ has
+target-free clique support. Equivalently, the target-free clique conjecture
+(Conjecture~\ref{conj:main}) holds at $n=5$. Combined with
+Theorem~\ref{thm:n4} and Theorem~\ref{thm:sixneuron}, the conjecture holds
+for all $n\le5$ and fails at $n=6$; $n=6$ is therefore exactly the threshold
+at which it first fails.
+\end{theorem}
+
+Because this is the kind of statement whose value depends entirely on how
+honestly its ingredients are described, we spell out precisely what rests on
+what.
+
+\begin{enumerate}
+\item \textbf{One external input, whose proof we do not re-prove.}
+Proposition~\ref{prop:reduction} uses Theorem~\ref{thm:n4}
+(\cite{curto2024stable}) to discard all supports of size $\le4$. Everything
+downstream of it we have verified independently. Of the theorem itself we
+have checked the \emph{statement} against arXiv:1909.02947v3, where it is
+Theorem~1.6 and reads verbatim as quoted here --- in particular it quantifies
+over supports $\sigma$ with $|\sigma|\le4$ inside an ambient graph of
+\emph{arbitrary} size, not over graphs with four nodes, which is the reading
+Proposition~\ref{prop:reduction} requires and the one the paper's abstract
+(``graphs of size $n\le4$'') could be misread against. That source draws the
+same consequence we rely on: counterexamples to the conjecture can occur only
+in subgraphs of size at least five. We have \emph{not} independently checked
+its proof, and it remains the single load-bearing citation.
+\item \textbf{Closed-form and hand-checkable.}
+Lemmas~\ref{lem:quadrant}, \ref{lem:zerorow}, \ref{lem:e2},
+\ref{lem:exacteig}, \ref{lem:certificate},
+Proposition~\ref{prop:krylov}, Theorem~\ref{thm:density} and
+Corollaries~\ref{cor:Lgeqm}, \ref{cor:halfedges}, \ref{cor:cycle} are
+ordinary proofs with no computational content.
+\item \textbf{Exact but computer-executed, with no sampling.} Stage~A (the
+permitted sets) is exact real root isolation plus exact rational evaluation,
+one variable at a time. Stage~C is exact rational linear algebra. Stage~D
+produces $141$ explicit integer polynomials, each of which is independently
+checkable by inspecting its coefficients. Stage~E is exact. The
+factorizations in Section~\ref{sec:n5straggler} are exact. The enumeration of
+isomorphism classes is exhaustive, not sampled.
+\item \textbf{The two degenerate classes.} For $N_1,N_2$ of
+Section~\ref{sec:n5straggler} no certificate of the Stage~D format can exist,
+because the quantity in question is nonnegative with an interior touching
+zero, and every such certificate witnesses strict positivity. They are
+instead settled by Proposition~\ref{prop:cad}, a sign-invariant decomposition
+of the quadrant: the witness is the factorization of one integer polynomial
+plus three Sturm root counts at three small rationals, all exact. This is a
+decision procedure, not an estimate, and it is strictly more general than the
+sum-of-squares route we had expected to need --- an SOS witness may fail to
+exist for a polynomial that is nonnegative on a quadrant, and would have
+required a semidefinite-programming step; Proposition~\ref{prop:cad} needs
+only integer arithmetic. Corroborating these two classes we also have the
+exact resultant computation showing the zero is an isolated \emph{double}
+zero, and the explicit eigenvalues there, which are manifestly not all in the
+right half-plane.
+\item \textbf{So: no residual gap of format.} All $9{,}607$ classes are now
+closed by exact arguments, and the two formerly awkward ones are closed by a
+witness of comparable size to the rest. What remains unverified here is the
+single external input of item~1.
+\end{enumerate}
+
+\begin{remark}
+A referee may reasonably ask why a result of this shape --- three lemmas plus
+$154$ machine certificates --- is preferable to the exhaustive parameter
+search one might attempt instead. The answer is that a grid search over
+$(\beta,t)$ proves nothing about the continuum between grid points, and, as
+Section~\ref{sec:tight} shows, at $n=5$ the stability margin has supremum
+exactly $0$, so there is no gap for a grid to exploit. Every step above holds
+on the whole legal region at once.
+\end{remark}
+
+\section{Tightness, and Why $n=6$ and not $n=5$}
+\label{sec:tight}
+
+\subsection{The supremum of the margin is exactly zero}
+
+Define the \emph{margin} of $(N,\beta,t)$ to be the minimum real part among
+the eigenvalues of $K$, so that stability means margin $>0$. Scanning all
+$9{,}607$ classes over the legal region (restricted to a numerically safe
+envelope $\beta\le10^4$, $t\le10^6$; see Remark~\ref{rem:precision}) gives the
+following best margins among permitted points.
+
+\begin{table}[h]
+\centering
+\begin{tabular}{@{}crl@{}}
+\toprule
+$h$ & classes & best margin among permitted points \\
+\midrule
+2 & $2$ & $-1.000000999$ \\
+3 & $13$ & $-0.000000500$ \\
+4 & $202$ & $-0.000000500$ \\
+5 & $9{,}390$ & $-0.000000499$ \\
+\bottomrule
+\end{tabular}
+\caption{The margin never reaches $0$, but comes arbitrarily close. The best
+value is attained at $\beta=2.000001$, where $1-\beta/2=-0.0000005$.}
+\label{tab:tight}
+\end{table}
+
+The pattern is exact, not numerical: by Lemma~\ref{lem:exacteig}, any graph
+possessing an admissible eigenvector with $\RE\mu=-\tfrac12$ has margin
+\emph{exactly} $1-\beta/2$ at every $t$, and these are the extremal graphs.
+Hence
+
+\begin{proposition}
+\label{prop:supzero}
+At $m=5$,
+\[
+\sup\;\bigl\{\,\mathrm{margin}(N,\beta,t)\;:\;N\ne0,\ (\beta,t)\in\mathcal L,
+\ K \text{ permitted}\,\bigr\} \;=\; 0,
+\]
+and the supremum is \emph{not} attained.
+\end{proposition}
+\begin{proof}
+``$\le0$'' is exactly Theorem~\ref{thm:n5}: no nonzero $N$ is both permitted
+and stable anywhere on $\mathcal L$, so every permitted point has
+margin $\le0$.
+
+For ``$\ge0$'' we exhibit an explicit extremal family. Let $N$ have the pure
+$3$-cycle $N_{12}=N_{23}=N_{31}=1$ and all other entries zero (so indices
+$4,5$ are isolated in $N$, i.e.\ universal hubs). Then
+\[
+(I_5+\beta N)^{-1}\mathbf 1
+= \Bigl(\tfrac1{\beta+1},\tfrac1{\beta+1},\tfrac1{\beta+1},1,1\Bigr)^{\!\top}
+>0,
+\]
+so $N$ is permitted for every $\beta>2$ by Lemma~\ref{lem:permitted}.
+Moreover its characteristic polynomial factors exactly as
+\[
+\det(\lambda I_5-K) \;=\;
+(\lambda-1)\,
+\underbrace{\bigl(\lambda^2+(\beta-2)\lambda+\beta^2-\beta+1\bigr)}_{\text{$t$-free}}
+\,\bigl(\lambda^2-(\beta+5t+2)\lambda+2\beta t+\beta+5t+1\bigr).
+\]
+The middle factor has discriminant $(\beta-2)^2-4(\beta^2-\beta+1)=-3\beta^2<0$,
+so its two roots are complex with real part exactly $\tfrac{2-\beta}2
+=1-\tfrac\beta2$ --- these are the $1+\beta\zeta$, $\zeta=e^{\pm2\pi i/3}$, of
+Corollary~\ref{cor:cycle}. The last factor has positive coefficient sums
+$\beta+5t+2>0$ and $2\beta t+\beta+5t+1>0$, so both of its roots have
+positive real part, and the remaining root is $\lambda=1>0$. Hence
+\[
+\mathrm{margin}(N,\beta,t) \;=\; 1-\tfrac\beta2 \qquad\text{for every }t,
+\]
+and letting $\beta\to2^+$ drives this to $0$. Since $\beta>2$ strictly, the
+value $0$ is never attained.
+\end{proof}
+
+Two consequences. First, there is no uniform gap, so no perturbative or
+continuity argument can close $n=5$: this is why each obstruction above had
+to be exact in $(\beta,t)$ rather than asymptotic. Second, a correction to the
+natural guess: the cap is \emph{not} attained only by the embedded $3$-cycle
+with two hub vertices. It is also attained at $h=5$ --- e.g.\ by a class with
+$L=9$ and no hub vertex at all. The $-\tfrac12$ bound is a statement about
+admissible eigenvectors (Lemma~\ref{lem:exacteig}), not about an embedded
+$3$-cycle per se.
+
+\begin{remark}[A precision trap worth publishing]
+\label{rem:precision}
+Any numerical study of this family must avoid evaluating eigenvalues of
+$K=I+\beta N+tJ$ by floating point at large $t$. The informative part of $K$
+is $O(1)$ while $tJ$ is $O(t)$, so once $t\gtrsim10^{15}$ the $I+\beta N$
+contribution falls below double-precision resolution and the computed small
+eigenvalues are pure noise. In our own first pass this produced a reported
+margin of exactly $+1.0$ for \emph{every} class --- including $h=2$, which
+Theorem~\ref{thm:density} rules out in one line --- i.e.\ a spurious
+counterexample everywhere. All large-$t$ claims in this note are therefore
+made via Lemma~\ref{lem:exacteig} or via polynomial identities in $(s,v)$,
+never numerically; and we would encourage anyone re-deriving large-$\beta$ or
+large-$t$ claims about this matrix family to check their computation against
+this failure mode.
+
+A second trap, in the same spirit but harder to notice, concerns the
+\emph{feasibility} test rather than the spectrum. Permittedness is the
+condition $x=(I+\beta N)^{-1}\mathbf 1>0$ entrywise, and it is tempting to
+implement ``$>0$'' as ``$>\epsilon$'' for a fixed small $\epsilon$. But the
+entries of $x$ themselves shrink with $\beta$: at $\beta=2\times10^4$ we find
+permitted classes whose smallest entry is $6.2\times10^{-18}$, exactly
+representable as a rational and provably positive, yet far below any
+plausible absolute tolerance. An $\epsilon=10^{-9}$ cutoff silently discards
+$110$ of the $707$ ever-permitted classes at that $\beta$ --- all $110$
+confirmed permitted by exact rational arithmetic --- which would quietly
+remove them from a sweep rather than report them as counterexamples. A
+feasibility screen in this family must therefore be exact (Lemma~\ref{lem:permitted}
+plus Cramer's rule makes it a one-variable integer sign condition) or at minimum scale-aware; an
+absolute threshold on a quantity that decays like $\beta^{-k}$ is a coverage
+gap disguised as a filter.
+\end{remark}
+
+\subsection{Why six nodes suffice and five do not}
+
+Lemma~\ref{lem:exacteig} and Proposition~\ref{prop:supzero} together explain,
+quantitatively, why Geneson's construction is possible at $n=6$ and so
+delicate. For his explicit six-node graph (Figure~\ref{fig:sixnode}), direct
+computation of the asymptotic spectrum gives
+\[
+\mu_{\min} \;=\; -0.461605\ldots \;>\; -\tfrac12,
+\]
+beating the $-\tfrac12$ barrier by only $0.0384$. At his
+$\beta=54/25=2.16$ this is an asymptotic margin of
+\[
+1+\beta\,\mu_{\min} \;=\; 0.002934\ldots,
+\]
+an escape by the barest of margins. Five nodes, by
+Proposition~\ref{prop:supzero}, have no escape at all: the supremum of their
+margin is $0$ and is never reached.
+
+This also settles, retrospectively, the failed construction of
+Section~\ref{sec:failedconstruction}. A margin of order $3\times10^{-3}$
+cannot survive the attachment of any additional coupling, since every CTLN
+coupling is of magnitude $|{-1\pm\delta}|=O(1)$: the perturbation is three
+orders of magnitude larger than the margin being protected. The density
+obstruction sharpens the same point --- attaching a vertex adds nonedges and
+pushes $L$ toward the $\binom m2$ threshold of
+Theorem~\ref{thm:density}, which is a barrier no amount of parameter tuning
+can cross.
+
+\section{Discussion and Future Directions}
+
+The organizing idea of this note is that the question ``can a non-clique
+support be stable?'' decomposes into three largely independent, entirely
+parameter-free obstructions: the fixed point must \emph{exist}
+(Lemma~\ref{lem:zerorow}), the graph must be \emph{dense enough}
+(Theorem~\ref{thm:density}), and the nonedge matrix must avoid admissible
+eigenvectors with real part $\le-\tfrac12$ (Lemma~\ref{lem:exacteig}). None
+of the three is specific to $n=5$; all three are stated and proved for
+arbitrary size. What they buy at $n=5$ is not primarily a reduction in the
+number of graphs to inspect --- the enumeration stays exhaustive over all
+$9{,}607$ isomorphism classes --- but the elimination of the
+$(\beta,t)$ continuum, which is what allows each class to be settled exactly
+rather than sampled. The residue is $154$ explicit matrices.
+
+We would highlight the first obstruction in particular. The CTLN literature
+has naturally concentrated on stability, since that is where the conjecture's
+content appears to live. But at $n=5$, $93\%$ of candidate graphs fail to
+admit a positive full-support fixed point in the first place, and
+Lemma~\ref{lem:zerorow} gives a one-line combinatorial reason why. We suspect
+feasibility, not stability, is the more productive place to look for general
+graph rules.
+
+Several directions suggest themselves.
+
+\begin{enumerate}
+\item \textbf{Push the density obstruction past $e_3$.}
+Theorem~\ref{thm:density3} halves the $e_2$ threshold at every size, but only
+under two side conditions ($T=0$ and $\sigma\le mP$), and
+Remark~\ref{rem:genesonescape} shows those conditions are exactly what
+Geneson's counterexample violates. The same method should apply to $e_4$:
+like $e_2$ and $e_3$, each $e_k$ is affine in $t$ and its $t^0$ part is
+$\sum_{j}\beta^j\binom{m-j}{k-j}E_j(N)$, where $E_j(N)$ is the sum of the
+$j\times j$ principal minors of $N$ --- so the $t^0$ part of \emph{every}
+$e_k$ is already available in closed form at every $m$. What is missing is
+the companion expression for the $t^1$ part, i.e.\ for
+$\sum_{|S|=k}\mathbf 1^\top\!\operatorname{adj}((I+\beta N)_S)\mathbf 1$, in
+combinatorial statistics of $N$. For $k=4$ this is a finite computation. The
+interesting question is whether iterating it drives the threshold down to
+where it would exclude a graph like Geneson's --- or whether, as
+Remark~\ref{rem:genesonescape} suggests, the nonedge triangle count is the
+real obstruction and density is a red herring past $e_3$.
+\item \textbf{A uniform certificate format.}
+Proposition~\ref{prop:cad} closes all five of the hard $h=5$ classes on
+$\Delta_4$ alone (Remark~\ref{rem:cadall}). It is worth asking how much of
+Stage~D it would absorb if run over all $154$ residual classes rather than
+only the stragglers --- a single format for the whole funnel's tail would be
+easier to referee than a mixture of coefficient-sign certificates,
+factorizations and decompositions, even though all three are exact.
+\item \textbf{Is $-\tfrac12$ the right universal barrier?}
+Lemma~\ref{lem:exacteig} says $\RE\mu\le-\tfrac12$ is fatal at every size,
+and Corollary~\ref{cor:cycle} says a $3$-cycle in the nonedge pattern
+realizes exactly $-\tfrac12$. What changes with $n$ is only whether a graph
+exists whose nonedge matrix structurally avoids admissible eigenvectors that
+bad. A characterization of such graphs would unify the $n\le5$ / $n=6$
+picture and would be the natural route to understanding $n=7$ and beyond.
+\item \textbf{A nested stable--stable pair in a genuine CTLN.} Our
+Section~\ref{sec:failedconstruction} shows the most natural construction
+fails, for reasons Section~\ref{sec:tight} now makes precise. A fresh search
+at $n=7$ or $n=8$ --- not built on top of the fragile $n=6$ example --- for a
+graph with a comfortable margin above the $-\tfrac12$ barrier \emph{and} an
+embedded target-free clique remains open.
+\end{enumerate}
+
+\appendix
+\section*{Appendix: Reproducibility}
+
+All computations were performed in Python, using \texttt{numpy} for the
+exhaustive enumeration and canonicalization, \texttt{sympy} for exact
+rational and symbolic work (characteristic polynomials, Hurwitz
+determinants, real root isolation, resultants, factorization), and
+\texttt{mpmath} for the high-precision checks of
+Section~\ref{sec:n5straggler}. Each stage of Table~\ref{tab:funnel} is
+produced by an independent, self-contained script, and a final audit script
+verifies that the stages partition all $9{,}607$ isomorphism classes with no
+class unaccounted for and none counted twice.
+
+Three deliberate conventions are worth recording for anyone reproducing this.
+First, no claim about the large-$t$ or large-$\beta$ regime is made
+numerically; see Remark~\ref{rem:precision}. Second, where an exact method
+and a floating-point cross-check disagreed about which graphs are permitted
+(two classes, caused by rounding of root breakpoints in the exact routine),
+we took the \emph{union} of the two permitted sets, so that no graph is ever
+discarded on the strength of the narrower result; both of those classes are
+in any case eliminated downstream, one by
+Proposition~\ref{prop:krylov} and one by a $\Delta_4$ certificate. Third,
+permitted-ness and stability are always required \emph{jointly} before any
+candidate is taken seriously: a matrix that is stable but not permitted is
+not a fixed point at all, and in the course of this work two separate such
+false alarms arose before this discipline was imposed.
+\begin{thebibliography}{99}
+
+\bibitem{hopfield1982}
+J.~J.~Hopfield, Neural networks and physical systems with emergent
+collective computational abilities, \emph{Proc.\ Natl.\ Acad.\ Sci.}
+79 (1982), 2554--2558.
+
+\bibitem{hahnloser2003permitted}
+R.~H.~R.~Hahnloser, H.~S.~Seung, J.-J.~E.~Slotine, Permitted and
+forbidden sets in symmetric threshold-linear networks, \emph{Neural
+Computation} 15 (2003), no.~3, 621--638.
+
+\bibitem{curto2016pattern}
+C.~Curto, K.~Morrison, Pattern completion in symmetric threshold-linear
+networks, \emph{Neural Computation} 28 (2016), no.~12, 2825--2852.
+
+\bibitem{curto2019fixedpoints}
+C.~Curto, J.~Geneson, K.~Morrison, Fixed points of competitive
+threshold-linear networks, \emph{Neural Computation} 31 (2019), no.~1,
+94--155.
+
+\bibitem{curto2023graphrules}
+C.~Curto, K.~Morrison, Graph rules for recurrent neural network
+dynamics, \emph{Notices of the American Mathematical Society} 70
+(2023), no.~4, 536--551; extended version arXiv:2301.12638.
+
+\bibitem{curto2024stable}
+C.~Curto, J.~Geneson, K.~Morrison, Stable fixed points of combinatorial
+threshold-linear networks, \emph{Advances in Applied Mathematics} 154
+(2024), 102652; arXiv:1909.02947.
+
+\bibitem{morrison2024diversity}
+K.~Morrison, A.~Degeratu, V.~Itskov, C.~Curto, Diversity of emergent
+dynamics in competitive threshold-linear networks, \emph{SIAM Journal
+on Applied Dynamical Systems} 23 (2024), no.~1, 855--884.
+
+\bibitem{geneson2025nonminimal}
+J.~Geneson, Stable non-minimal fixed points of threshold-linear
+networks, preprint (2025), arXiv:2511.05517.
+
+\bibitem{geneson2026six}
+J.~Geneson, A six-neuron counterexample to the target-free clique
+conjecture, preprint (2026), arXiv:2607.21396.
+
+\bibitem{moonmoser1965}
+J.~W.~Moon, L.~Moser, On cliques in graphs, \emph{Israel Journal of
+Mathematics} 3 (1965), 23--28.
+
+\end{thebibliography}
+
+\end{document}

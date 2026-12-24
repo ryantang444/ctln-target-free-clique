@@ -26,7 +26,8 @@ The repository has three top-level folders:
 
 | what | where |
 |---|---|
-| the paper (30 pp.) | [`writeups/paper2/writeup2.pdf`](writeups/paper2/writeup2.pdf) |
+| the paper (31 pp.) | [`writeups/paper2/writeup2.pdf`](writeups/paper2/writeup2.pdf) |
+| the arXiv manuscript (30 pp., no coda) | [`writeups/arxiv/`](writeups/arxiv/) |
 | the proof, in full | [`code/n5_h5/RESULTS.md`](code/n5_h5/RESULTS.md) |
 | the audited elimination table | [`code/n5_h5/FUNNEL.txt`](code/n5_h5/FUNNEL.txt) |
 | three attempts at removing the enumeration | [`code/n5_h5/DEENUM.md`](code/n5_h5/DEENUM.md) |

@@ -1,0 +1,30 @@
+Combinatorial threshold-linear networks (CTLNs) are graph-parameterized
+recurrent network models relating connectivity to attractor dynamics. The
+target-free clique conjecture asserts that the stable fixed points of a CTLN
+are determined by a parameter-independent combinatorial feature of its graph.
+It was known for size at most four and recently shown to fail at size six,
+leaving size five open.
+
+Our contribution is structural rather than case-specific. We isolate three
+obstructions to a stable non-clique full-support fixed point, each for
+arbitrary network size and independent of the continuous parameters. (i)
+Feasibility: a zero row of the nonedge matrix forces its index to be a
+universal hub, so most graphs admit no such fixed point at all. (ii) Density:
+missing at least C(n,2) of the n(n-1) directed edges forces the second
+elementary symmetric function of the Jacobian spectrum negative on the whole
+legal region; a companion identity for the third halves that threshold when
+the nonedge pattern has no directed triangle, which is exactly the side
+condition the six-neuron counterexample violates. (iii) Spectral: any left
+eigenvector of the nonedge matrix summing to zero gives an exact, parameter-
+free eigenvalue 1 + beta*mu, so Re(mu) <= -1/2 is fatal at every legal
+parameter value.
+
+At n=5 these collapse the two-dimensional parameter continuum, so each of the
+9,607 isomorphism classes is settled exactly rather than by sampling; the
+residue of 154 matrices closes by explicit polynomial certificates, two
+degenerate classes needing an exact sign-invariant decomposition of the
+quadrant. The conjecture therefore holds at n=5, so n=6 is exactly where it
+first fails. The bound is tight: the supremum of the stability margin is
+exactly 0, approached but never attained, so no perturbative argument can
+succeed. We also exhibit the first known stable but non-minimal fixed point in
+a genuine CTLN.
