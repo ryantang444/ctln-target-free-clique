@@ -7,7 +7,7 @@ else** — arXiv compiles the source itself.
 |---|---|
 | `ctln-n5.tex` | the manuscript. Single self-contained file; upload this |
 | `ctln-n5.pdf` | local build, for checking only — do **not** upload |
-| `ABSTRACT.txt` | paste into the web form's abstract box (1,919 of 1,920 chars) |
+| `ABSTRACT.txt` | paste into the web form's abstract box (1,882 of 1,920 chars) |
 
 ## How this differs from the repository version
 
@@ -16,8 +16,8 @@ The manuscript is `../paper2/writeup2.tex` with two changes:
 1. `\author{Ryan Tang \\ New York University}` — the repository version has an
    empty author field.
 2. **The coda is removed.** "What AI's Entry into Mathematics Means" is a
-   personal reflection; it stays in the repository version (31 pp.) and is not
-   part of the manuscript (30 pp.).
+   personal reflection; it stays in the repository version and is not
+   part of the manuscript (31 pp.; repository version 32 pp.).
 
 Nothing else differs. Edit `../paper2/writeup2.tex` and re-derive this file
 rather than editing both.
@@ -25,7 +25,7 @@ rather than editing both.
 ## Verified
 
 - Compiles **standalone in an empty directory** with only the `.tex` present —
-  three `pdflatex` passes, no errors, **0 undefined references**, 30 pages.
+  three `pdflatex` passes, no errors, **0 undefined references**, 31 pages.
 - Packages are all in arXiv's TeX Live: `geometry`, `amsmath/amssymb/amsthm`,
   `graphicx`, `xcolor`, `enumitem`, `booktabs`, `tikz`
   (`arrows.meta,positioning,calc`), `hyperref`.
@@ -53,9 +53,8 @@ The Curto–Morrison CTLN literature sits across math.DS and q-bio.NC, so the
 cross-list to q-bio.NC is what reaches the readers who want this.
 
 **Comments field** (optional but worth using)
-> 30 pages. Computer-assisted proof; code, data and a Lean 4 verification of
-> the underlying identities at
-> https://github.com/ryantang444/ctln-target-free-clique
+> 31 pages. Computer-assisted proof; code and data (and a partial Lean 4
+> formalization) at https://github.com/ryantang444/ctln-target-free-clique
 
 **MSC classes** (optional) — 05C20, 37N25, 92B20
 
@@ -70,7 +69,7 @@ sometimes auto-endorsed — but as an undergraduate with no prior submissions yo
 will probably need a faculty endorser in math.DS or math.CO. The course
 instructor is the natural ask. Allow time for this.
 
-### 2. Generative-AI disclosure
+### 2. Generative-AI disclosure — DONE in the manuscript (Acknowledgments)
 
 Read **arxiv.org/help/policies** for the current wording before submitting;
 the policy changes and should be read first-hand rather than paraphrased. The
@@ -79,8 +78,8 @@ the policy directs.
 
 Two things already in the paper help here rather than hurt: §10.6 grades
 precisely which claims are closed-form theorems, which are per-class exact
-computations, and which are machine-generated certificates; and the Lean
-verification of the underlying identities is public and checkable.
+computations, and which are machine-generated certificates, and it says
+exactly how little the Lean project covers.
 
 ### 3. The one external input
 
