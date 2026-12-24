@@ -66,8 +66,8 @@ This is the actual gate, not the upload. arXiv requires first-time submitters
 to most math archives to be **endorsed** by someone who has published there
 recently. Register with your NYU address first — institutional addresses are
 sometimes auto-endorsed — but as an undergraduate with no prior submissions you
-will probably need a faculty endorser in math.DS or math.CO. The course
-instructor is the natural ask. Allow time for this.
+will probably need a faculty endorser in math.DS or math.CO. Allow time for
+this.
 
 ### 2. Generative-AI disclosure — DONE in the manuscript (Acknowledgments)
 
